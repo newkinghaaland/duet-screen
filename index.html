@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d1019"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'sha256-mautNp/J3I+OhLV89cUlDiQPioh12PG0mTWIWmp+2r4='; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>同映 · 直连版</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d1019"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'sha256-basYX22Ddk1vGMnowaX4zU3qTsevJG2gbI/6IKzNTaQ='; worker-src 'self'; connect-src 'self' https://ppng.io; base-uri 'none'; form-action 'none'"><title>同映 · 直连版</title>
 <style>
 :root{color-scheme:dark;--muted:#a7b2c6;--accent:#b3ecdd;--line:#2b3344}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 15%,#1c2338,transparent 60%),#0d1019;color:#f6f8ff;font:16px/1.6 system-ui,"PingFang SC",sans-serif;min-height:100vh}
@@ -48,14 +48,51 @@ body.watching .layout{display:block}body.watching aside{display:none}body.watchi
 #copyNet{padding:6px 12px;font-size:14px}
 #netPanel{scroll-margin-top:14px}
 @media(max-width:720px){#netRows{grid-template-columns:1fr;gap:9px}#netRows strong{margin-top:0}}
+#alternates{display:flex;gap:8px;margin-top:12px}
+#alternates button{padding:9px 3px;font-size:14px;margin:0}
+#alternates #create:only-child,#alternates #create.primary{font-size:16px}
+#autoLinkBox input{width:100%;color:#b8c8e5;font-variant-numeric:tabular-nums}
+#inviteClock{display:block;text-align:center;margin:10px 0}
+#switchManual{background:transparent;margin-top:12px}
+#extraRow{border-top:1px solid var(--line);padding-top:14px}
+#extraRow span,.privacy{font-size:13px;line-height:1.6}
+#extraRow b{font-size:14px}
+.privacy{margin:10px 0;color:var(--muted)}
+#exitDialog{width:min(390px,90%);border:1px solid #394359;background:#151b29;border-radius:18px;color:#f6f8ff;padding:24px}
+#exitDialog::backdrop{background:#020612ba}
+#exitDialog button{flex:1}
+#confirmExit{background:#38232d;color:#ffc4bb;border-color:#653a45}
+#leave{background:transparent;color:#c3cede;padding:7px 14px}
+#recovery{border:1px solid #3d5058;background:#172933;color:#cbf2e9;padding:12px 16px;border-radius:12px;margin-bottom:14px;font-size:15px}
+@media(max-width:480px){header{gap:6px}.brand{letter-spacing:0}.brand svg{width:28px}#status{font-size:12px}#leave{padding:6px 10px}}
 </style></head><body><main>
 <header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#b3ecdd" stroke-width="3.3"><rect x="3" y="7" width="25" height="22" rx="6"/><rect x="12" y="12" width="25" height="22" rx="6" fill="#141b28"/><path d="M22 18L29 23L22 28Z" stroke-width="1" fill="#b3ecdd"/></svg>同映<span>DUET</span></div><div class="row"><span id="status">尚未连接</span><button hidden id="leave">退出</button></div></header>
+<dialog id="exitDialog" aria-labelledby="exitTitle"><h2 id="exitTitle">退出放映厅？</h2><p>退出后会停止共享并断开连接。再次加入需要新的邀请。</p><div class="row"><button class="primary" id="stay" autofocus>继续留在房间</button><button id="confirmExit">确认退出</button></div></dialog>
+<div id="recovery" hidden role="status"></div>
 <div class="layout"><section><div id="screen"><canvas id="sky" width="1600" height="900"></canvas><div id="caption"><small>私人放映厅</small><h1 id="title">两个人，一场电影。</h1></div><video hidden id="movie" autoplay playsinline muted></video><span hidden id="previewTag">本机预览 · 未发送</span><button hidden id="play" class="primary">轻点播放并开声</button></div>
 <div id="controls" class="row" hidden><button id="test">测速 30 秒</button><button hidden id="diagnose" aria-controls="encoder">编码器诊断</button><select id="source" aria-label="选择共享来源"><option value="window">夸克客户端窗口</option><option value="browser">Chrome 标签页</option></select><select id="rate" aria-label="视频码率上限"><option>6 Mbps</option><option selected>10 Mbps</option><option>14 Mbps</option></select><button id="share" class="primary">选择窗口</button><button hidden id="full">全屏</button></div>
 <div id="monitor" hidden><small id="captureSize">本机采集</small><div id="signal" aria-hidden="true"><div id="level"></div></div><span id="sound" role="status">检测声音中</span><button id="cancelPreview">结束预览</button><button class="primary" id="sendNow" disabled>确认放映</button></div>
 <p id="tip" role="status" aria-live="polite">免登录 · 双方直连 · 影片不经过网页服务器</p></section>
 <aside id="panel">
-<div id="start"><h2 id="heading">双人放映厅</h2><p id="intro">Mac 发出邀请，iPad 回传一段文本。双方核对 6 位数后即可测速或放映。</p><button id="create" class="primary">Mac 发起放映</button><button id="manual">iPad 加入放映</button><button id="tryWindow" hidden>本机试播夸克窗口</button><small id="cacheNote" role="status"></small></div>
+<div id="start">
+<h2 id="heading">双人放映厅</h2>
+<p id="intro">Mac 复制链接发给对方，iPad 点一下加入。核对配对码后再共享。</p>
+<button id="quick" class="primary">创建并复制邀请链接</button>
+<p class="privacy" id="privacy">快速配对与重连通过 ppng.io 交换加密信息。该服务可见出口 IP，影片仅在两端直传。</p>
+<div id="alternates"><button id="create">Mac 手动配对</button><button id="manual">iPad 粘贴邀请</button></div>
+<button id="tryWindow" hidden>本机试播夸克窗口</button>
+<small id="cacheNote" role="status"></small>
+</div>
+<div id="autoBox" hidden>
+<h2 id="autoTitle">等待对方加入</h2>
+<p id="autoDesc" role="status"></p>
+<div id="autoLinkBox" hidden>
+<input id="autoUrl" aria-label="私密邀请链接" readonly spellcheck="false">
+<button id="copyAuto" class="primary">复制邀请链接</button>
+<small id="inviteClock"></small>
+</div>
+<button id="switchManual">改用手动配对</button>
+</div>
 <div id="manualBox" hidden>
 <h2 id="manualTitle">手动配对</h2><p id="manualHelp">Mac 生成邀请，iPad 粘贴邀请。请先确定两端网络，再开始配对。</p>
 <div id="roles"><select id="linkMode" aria-label="网络环境"><option value="lan">同一 Wi-Fi · 不用 STUN</option><option value="remote" selected>异地 · 尝试 STUN</option></select>
@@ -66,7 +103,7 @@ body.watching .layout{display:block}body.watching aside{display:none}body.watchi
 <p id="manualError" role="alert"></p></div>
 <div id="verify" hidden><h2>核对两边的配对码</h2><div id="code"></div><p id="check">请通过聊天或电话确认对方看到相同的数字，再允许共享。</p><button id="ok" class="primary">一致，确认配对</button></div>
 <div id="ready" hidden><h2 id="readyTitle">直连已建立</h2><p id="desc">测速会向对方发送约 45 MB 数据。请保持两端页面打开。</p><progress hidden id="progress" max="30" value="0"></progress><small id="sub">仅两人 · 未配置 TURN 中转</small></div>
-<label id="extraRow"><input type="checkbox" id="extraStun" autocomplete="off"><span><b>异地备用 STUN · UDP 443</b>可选。本机额外向 Nextcloud 查询公网地址，对方服务器可见本机出口 IP，不转发影片。同一 Wi-Fi 模式不启用。</span></label></aside></div>
+<label id="extraRow"><input type="checkbox" id="extraStun" checked autocomplete="off"><span><b>异地备用 STUN · UDP 443</b>默认启用，可取消。向 Nextcloud 查询出口地址，不转发影片。局域网模式不启用。</span></label></aside></div>
 <section class="panel" id="netPanel" hidden aria-labelledby="netTitle">
 <div class="bar"><h2 id="netTitle">直连诊断</h2><button id="copyNet">复制诊断摘要</button></div>
 <div id="netRows">
@@ -102,11 +139,11 @@ body.watching .layout{display:block}body.watching aside{display:none}body.watchi
 <p>看连续运动的画面，观察 10 秒以上。网页请求最高 30 fps，采集值反映浏览器收到的画面，无法据此读取片源帧率。各环节采样时间略有差异，短时相差一两帧很常见。</p>
 <p>限制原因来自发送端浏览器。上限取自发送参数，编码目标会动态调整，实发按视频负载字节计算，含重传。可用上行是浏览器对当前连接的估计。对端解码取自接收端回报。缺少数据时显示「—」。编码器名称和能效标记仅在本机显示，无法据此确认是否使用硬件编码。</p>
 </details></section>
-<footer><details><summary>直连原理、隐私与排障</summary><p>直连版通过你们选择的聊天工具交换配对文本，包含临时网络地址，请私下传递并核对六位数。手动同一 Wi-Fi 模式不使用 STUN，异地模式尝试通过 Cloudflare 和 Google 的 STUN 服务器发现网络地址。离线缓存仅保存网页，不含房间信息。清除缓存或浏览器回收存储后需重新加载。</p><p>只在 Safari 或 Chrome 的独立窗口打开。连接失败时请重新配对，检查网络是否允许 UDP。浏览器有时会隐藏 IP 版本。没有 TURN 兜底，无需开放端口或关防火墙。</p><p>Mac 用 Chrome 选择夸克的独立播放窗口，并启用窗口音频。Chrome 可能会采集整个夸克应用的声音，请先暂停夸克其他播放。画面只选播放器窗口，不要选整个屏幕。先在预览区核对画面及音量；配对后点「确认放映」才会向对方发送。若没有声音选项，检查系统设置里的「隐私与安全性 → 屏幕与系统音频录制」和 Chrome 权限。也可改用 Chrome 标签页播放夸克网页版，并勾选标签页音频。换片或浏览文件前先停止共享。若片源限制录屏导致黑屏，请停止共享。iPad 应保持前台。页面刷新或退出后需重新配对。</p><p>测速按约 12 Mbps 发送，统计接收数据量和未收到的消息比例。实播则统计接收端视频流，不含音频。网络和浏览器可能降码率，视频上限不保证实际速率。</p></details></footer>
+<footer><details><summary>直连原理、隐私与排障</summary><p>快速模式通过 ppng.io 交换加密的配对信息，密钥保存在邀请链接的 # 后。不要公开邀请链接。断线时最多自动重试两次，已确认的共享窗口会在恢复后继续发送。关闭页面或退出后请重新邀请。手动模式通过你们选择的聊天工具交换配对文本，包含临时网络地址，请私下传递并核对六位数。手动同一 Wi-Fi 模式不使用 STUN，异地模式尝试通过 Cloudflare 和 Google 的 STUN 服务器发现网络地址。离线缓存仅保存网页，不含房间信息。清除缓存或浏览器回收存储后需重新加载。</p><p>只在 Safari 或 Chrome 的独立窗口打开。连接失败时请重新配对，检查网络是否允许 UDP。浏览器有时会隐藏 IP 版本。没有 TURN 兜底，无需开放端口或关防火墙。</p><p>Mac 用 Chrome 选择夸克的独立播放窗口，并启用窗口音频。Chrome 可能会采集整个夸克应用的声音，请先暂停夸克其他播放。画面只选播放器窗口，不要选整个屏幕。先在预览区核对画面及音量；配对后点「确认放映」才会向对方发送。若没有声音选项，检查系统设置里的「隐私与安全性 → 屏幕与系统音频录制」和 Chrome 权限。也可改用 Chrome 标签页播放夸克网页版，并勾选标签页音频。换片或浏览文件前先停止共享。若片源限制录屏导致黑屏，请停止共享。iPad 应保持前台。页面刷新或退出后需重新配对。</p><p>测速按约 12 Mbps 发送，统计接收数据量和未收到的消息比例。实播则统计接收端视频流，不含音频。网络和浏览器可能降码率，视频上限不保证实际速率。</p></details></footer>
 </main><script>'use strict';
 const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v, show=(id,on=true)=>$(id).hidden=!on;
 function tip(s,warn=false){text('tip',s);$('tip').classList.toggle('warn',warn)}
-function scene(name){for(const id of ['start','verify','ready','manualBox'])show(id,id===name)}
+function scene(name){for(const id of ['start','verify','ready','manualBox','autoBox'])show(id,id===name)}
 function paint(){
  const c=$('sky').getContext('2d');let seed=736;
  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -150,7 +187,7 @@ function chart(n){
 }
 chart();window.addEventListener('resize',()=>chart());
 let guest=false,manualMode=false,lanOnly=false;
-const fragment=location.hash.slice(1),base=location.href.split('#')[0],video=$('movie');
+const fragment=location.hash.slice(1),base=location.href.split('#')[0].split('?')[0],video=$('movie');
 const hex=buf=>Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
 const random=n=>crypto.getRandomValues(new Uint8Array(n));
 const encode=s=>new TextEncoder().encode(s), decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -159,18 +196,20 @@ let pc,ctrl,bulk,audioSender,videoSender,stream,deadline,ended=false,paired=fals
 let interval,linkTimer,closeTimer,disconnectTimer,checkTimer,hostTest,rxTest,mediaActive=false,rxStream=new MediaStream();
 function send(type,value){if(ctrl?.readyState==='open')ctrl.send(JSON.stringify({type,value}))}
 function cleanup(){
- if(ended)return;ended=true;clearInterval(netTimer);try{send('bye')}catch{}clearInterval(interval);clearInterval(linkTimer);clearTimeout(closeTimer);clearTimeout(checkTimer);clearTimeout(disconnectTimer);
+ if(ended)return;ended=true;guarded=false;cancelRound();show('recovery',false);if($('exitDialog').open)$('exitDialog').close();clearInterval(netTimer);try{send('bye')}catch{}clearInterval(interval);clearInterval(linkTimer);clearTimeout(closeTimer);clearTimeout(checkTimer);clearTimeout(disconnectTimer);
  clearInterval(hostTest?.timer);clearInterval(rxTest?.timer);
- 
+
  resetEncoder(false);releaseCapture();pc?.close();video.srcObject=null
 }
 function exit(){cleanup();if(location.hash)history.replaceState(null,'',base);location.reload()}
-$('leave').onclick=exit;
+
 addEventListener('pagehide',cleanup);
 addEventListener('pageshow',e=>{if(e.persisted)location.replace(base)});
 function fail(message){
  if(ended)return;
  drawPath(true);cleanup();document.body.classList.remove('watching');scene('start');show('controls',false);show('tryWindow',false);show('manual',false);show('movie',false);show('play',false);
+ show('leave',false);show('quick',false);show('privacy',false);show('extraRow',false);show('create');$('create').classList.add?.('primary');
+ if(room){show('manual');text('manual','手动配对');$('manual').onclick=switchToManual}
  text('status','已断开');text('title','放映已结束');text('heading','重新连接');text('intro',message);text('create','返回首页');$('create').disabled=false;$('create').onclick=exit;tip('每次连接都需要新的邀请和回复。',true)
 }
 // Summarise the exact exchanged SDP, never print addresses, candidates or ICE credentials.
@@ -273,20 +312,25 @@ function connectionReason(){
  return '暂时无法建立直连。请查看下方「直连诊断」。当前未使用 TURN 中转。'
 }
 
-async function localDescription(desc){
- await pc.setLocalDescription(desc);
+async function localDescription(desc,connection=pc){
+ await connection.setLocalDescription(desc);
  const limit=lanOnly?120:160;
- for(let i=0;i<limit&&pc.iceGatheringState!=='complete'&&!ended;i++){
+ for(let i=0;i<limit&&connection.iceGatheringState!=='complete'&&!ended&&connection===pc;i++){
   await wait(100);
-  if(i>=119&&i%10===9&&udpProfile(pc.localDescription?.sdp||'').external)break
+  if(i%10===9){
+   const sdp=connection.localDescription?.sdp||'';
+   if(room&&i>=39&&/ typ srflx /.test(sdp)&&udpProfile(sdp).external)break;
+   if(i>=119&&udpProfile(sdp).external)break
+  }
  }
- if(ended)throw Error('配对已结束。');
- pathInfo.cut=pc.iceGatheringState!=='complete';
- rememberPacket(pc.localDescription.toJSON());
- if(!pc.localDescription.sdp.includes('a=candidate:'))throw Error('浏览器未提供可用网络地址，请在独立浏览器中检查 WebRTC 设置。');
- return pc.localDescription.toJSON()
+ if(ended||connection!==pc)throw Error('配对已结束。');
+ pathInfo.cut=connection.iceGatheringState!=='complete';
+ rememberPacket(connection.localDescription.toJSON());
+ if(!connection.localDescription.sdp.includes('a=candidate:'))throw Error('浏览器未提供可用网络地址，请在独立浏览器中检查 WebRTC 设置。');
+ return connection.localDescription.toJSON()
 }
 function startRTC(){
+ guardPage();
  extraStun=!lanOnly&&!!$('extraStun').checked;
  const iceServers=lanOnly?[]:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
  if(extraStun)iceServers.push({urls:'stun:stun.nextcloud.com:443'});
@@ -301,17 +345,17 @@ function startRTC(){
  ctrl.onopen=bulk.onopen=connect;
  ctrl.onmessage=e=>{try{receive(JSON.parse(e.data))}catch{}};
  bulk.onmessage=e=>{if(rxTest&&e.data.byteLength===12000&&new DataView(e.data).getUint32(0)===rxTest.token)rxTest.count++};
- ctrl.onclose=()=>fail('另一端已退出，或连接已关闭。');
+ ctrl.onclose=()=>{if(ended)return;if(room)recover();else fail('另一端已退出，或连接已关闭。')};
  pc.onconnectionstatechange=()=>{
  if(ended)return;
  drawPath();
- if(pc.connectionState==='failed')return fail(connectionReason());
+ if(pc.connectionState==='failed')return room?recover():fail(connectionReason());
  if(pc.connectionState==='disconnected'){
   text('status',opened?'正在恢复连接':'正在尝试直连');
   // A transient state during initial checks should not shorten the pairing timer.
   if(opened){
    clearTimeout(disconnectTimer);
-   disconnectTimer=setTimeout(()=>{if(!ended&&pc.connectionState==='disconnected')fail(connectionReason())},25000)
+   disconnectTimer=setTimeout(()=>{if(!ended&&pc?.connectionState==='disconnected')room?recover():fail(connectionReason())},room?8000:25000)
   }
  }
  if(pc.connectionState==='connected'){clearTimeout(disconnectTimer);if(paired)text('status','P2P 已直连');else if(opened)text('status','待核对')}
@@ -321,22 +365,28 @@ let codeReady=false;
 async function setCode(offer,answer){
  rememberPacket(offer);rememberPacket(answer);
  if(!ended&&!opened){netTimer=setInterval(pollPath,1200);pollPath()}
- const digest=await crypto.subtle.digest('SHA-256',encode(offer.sdp+'|'+answer.sdp));
+ const connection=pc;const digest=await crypto.subtle.digest('SHA-256',encode(offer.sdp+'|'+answer.sdp));
+ if(ended||connection!==pc)return;
  text('code',String(new DataView(digest).getUint32(0)%1000000).padStart(6,'0'));codeReady=true;connect()
 }
 function connect(){
- if(ended||opened||!codeReady||ctrl.readyState!=='open'||bulk.readyState!=='open')return;
+ if(ended||opened||!codeReady||!ctrl||!bulk||ctrl.readyState!=='open'||bulk.readyState!=='open')return;
  opened=true;clearInterval(netTimer);drawPath();clearTimeout(closeTimer);clearInterval(linkTimer);scene('verify');text('title','两端已直连');text('readyTitle','直连已建立');text('desc','测速会向对方发送约 45 MB 数据。请保持两端页面打开。');text('status','待核对');
  tip('核对配对码后，双方都点击确认。不一致请立即退出。');
- 
- checkTimer=setTimeout(()=>{if(!paired)fail('配对确认超时。')},180000)
+
+ checkTimer=setTimeout(()=>{if(!paired)fail('配对确认超时。')},180000);
+ if(room){directOpened();if(guest&&!room.trusted)tip('等待房主确认配对码。')}
 }
-$('ok').onclick=()=>{confirmed=true;send('ok');$('ok').disabled=true;text('ok','等待对方确认');ready()};
+$('ok').onclick=()=>{
+ if(!opened||ended||confirmed)return;
+ if(room&&!guest)room.resume=hex(random(32));
+ confirmed=true;send('ok',room?.resume);$('ok').disabled=true;text('ok','等待对方确认');ready()};
 function ready(){
  if(!confirmed||!peerOK||paired||!opened)return;
  paired=true;clearTimeout(checkTimer);scene('ready');show('controls');text('status','P2P 已直连');text('title',guest?'等待房主放映':'准备好放映了');
  if(guest){show('source',false);show('test',false);show('rate',false);show('share',false);text('desc','可以请房主开始测速或放映。收到影片后，轻点画面上的按钮打开声音。')}
  tip(guest?'请保持 Safari 在前台。':'打开夸克客户端播放影片。选择播放窗口并勾选应用音频，预览后再放映。');
+ if(room){lastPing=now();quickReady()}
  interval=setInterval(tick,1000);tick()
 }
 let prev,mode='idle',lastPing=0;
@@ -417,6 +467,10 @@ function reading(r){
 }
 async function tick(){
  if(!paired||ended)return;
+ if(room&&lastPing&&now()-lastPing>22000&&document.visibilityState!=='hidden'){
+  if(room.silent){if(now()-room.silent>5500)return recover()}
+  else room.silent=now()
+ }else if(room)room.silent=0;
  send('ping',now());
  const session=encSession;
  if(lastPing&&now()-lastPing>5000)text('ping','—');
@@ -497,14 +551,20 @@ async function finishReceiving(v){
 }
 function receive({type,value:v}){
  if(type==='bye')return fail('对方已退出房间。');
- if(type==='ok'){peerOK=true;ready();return}
+ if(type==='ok'){
+  if(room&&guest&&!room.trusted){
+   if(typeof v!=='string'||!/^[0-9a-f]{64}$/.test(v))return;
+   room.resume=v
+  }
+  peerOK=true;ready();return
+ }
  if(!paired)return;
  if(type==='ping')return send('pong',v);
  if(type==='pong'){lastPing=now();text('ping',Math.round(lastPing-v));return}
  if(guest){
  if(type==='prepare'&&!rxTest&&!mediaActive)startReceiving(v);
  if(type==='finish'&&rxTest)finishReceiving(v);
- if(type==='video'&&!rxTest){if(v){video.srcObject=rxStream;display(true)}else display(false)}
+ if(type==='video'&&!rxTest){if(v){video.srcObject=rxStream;if(!mediaActive)display(true);else video.play().catch(()=>show('play'))}else if(mediaActive)display(false)}
  }else{
  if(type==='go')startSending();
  if(type==='reading'&&(hostTest||mediaActive)){reading(v);if(v.seconds)$('progress').value=v.seconds}
@@ -550,7 +610,7 @@ function captureControls(){
  show('cancelPreview',preview);show('sendNow',preview&&paired);
  show('share',!preview);show('source',!preview&&!mediaActive);
  $('test').disabled=!!capture||selecting||stopping;
- $('manual').disabled=$('create').disabled=$('tryWindow').disabled=selecting||!!capture||stopping;
+ $('quick').disabled=$('manual').disabled=$('create').disabled=$('tryWindow').disabled=selecting||!!capture||stopping;
  $('share').disabled=selecting||stopping;
  $('source').disabled=selecting||stopping;
  $('cancelPreview').disabled=!!capture?.attaching;
@@ -570,7 +630,7 @@ async function stop(reason){
  const wasLive=mediaActive,wasAttaching=capture?.attaching;
  releaseCapture();
  if(wasLive){send('video',false);display(false)}
- if((wasLive||wasAttaching)&&!ended){
+ if((wasLive||wasAttaching)&&!ended&&videoSender&&audioSender){
   captureControls();
   await Promise.allSettled([videoSender.replaceTrack(null),audioSender.replaceTrack(null)])
  }
@@ -642,10 +702,11 @@ async function selectCapture(kind){
   if(!ended)tip(e.name==='NotAllowedError'?'选择已取消，或未获录屏权限。请检查 Mac 的「屏幕与系统音频录制」中 Chrome 的权限。':e.message,true)
  }finally{selecting=false;if(!ended)captureControls()}
 }
-$('tryWindow').onclick=()=>{if(!pc&&!paired)return selectCapture('window')};
+$('tryWindow').onclick=()=>{if(!pc&&!paired&&!room)return selectCapture('window')};
 $('cancelPreview').onclick=()=>stop();
 $('share').onclick=()=>{
- if(!guest&&paired&&!ended&&!hostTest)return mediaActive?stop():selectCapture($('source').value)
+ if(!guest&&mediaActive&&!ended)return stop();
+ if(!guest&&paired&&!ended&&!hostTest)return selectCapture($('source').value)
 };
 $('sendNow').onclick=async()=>{
  const c=capture;
@@ -654,7 +715,7 @@ $('sendNow').onclick=async()=>{
  try{
   const statuses=await Promise.allSettled([videoSender.replaceTrack(c.track),audioSender.replaceTrack(c.audio)]);
   if(statuses.some(r=>r.status==='rejected'))throw Error('无法发送音视频，请重试。');
-  const applied=await applyRate();if(capture!==c||ended)return;
+  const applied=await applyRate();if(capture!==c||ended||!paired)return;
   c.attaching=false;display(true);captureControls();send('video',true);
   if(!applied)tip('当前浏览器未接受码率上限，请查看实际接收数据。',true)
  }catch(e){if(capture===c)await stop(e.message)}
@@ -669,7 +730,7 @@ async function enableCache(){
   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
   await Promise.race([navigator.serviceWorker.ready,wait(18000).then(()=>{throw Error()})]);
   if(!reg.active||!await caches.match(new URL('./',base).href))throw Error();
-  text('cacheNote','离线网页已就绪 · 可用手动配对')
+  text('cacheNote','同映 6 · 已缓存，可离线手动配对')
  }catch{ text('cacheNote','离线缓存未就绪。保留本页，仍可手动配对。') }
 }
 enableCache();
@@ -773,7 +834,7 @@ $('create').onclick=()=>{
 };
 $('manual').onclick=()=>{
  if(ended||pc||capture||selecting)return;
- manualMode=true;scene('manualBox');show('leave');text('title','两端交换配对文本');text('status','手动配对');
+ guardPage();manualMode=true;scene('manualBox');show('leave');text('title','两端交换配对文本');text('status','手动配对');
  text('tip','配对文本含临时网络信息，仅发给可信任的人。两端都要保留本页。');
  if(!choosingHost){
    show('roles',false);text('manualTitle','iPad 加入放映');text('manualHelp','请确认邀请来自你信任的人。生成回复后，复制给 Mac 即可。');
@@ -786,6 +847,243 @@ $('linkCopy').onclick=async()=>{
  try{await navigator.clipboard.writeText(url);text('linkCopy','邀请链接已复制')}
  catch{text('manualError','复制链接失败，请改用「复制邀请」发送配对文本。')}
 };
+// Quick pairing only. Keep the shared secret in the URL fragment and memory.
+// Piping paths contain a digest. Only authenticated ciphertext goes to the relay.
+let room=null,guarded=false;
+const joinMatch=/^D6-([a-f0-9]{64})$/.exec(fragment);
+const toBytes=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+function guardPage(){
+ if(guarded)return;
+ guarded=true;
+ try{history.pushState({duet:true},'',base)}catch{}
+}
+function leavePrompt(){
+ if(ended)return exit();
+ const dialog=$('exitDialog');
+ if(!dialog.open)dialog.showModal()
+}
+$('leave').onclick=leavePrompt;
+$('stay').onclick=()=>$('exitDialog').close();
+$('confirmExit').onclick=exit;
+addEventListener('beforeunload',e=>{
+ if(!ended&&(guarded||capture)){e.preventDefault();e.returnValue=true}
+});
+addEventListener('popstate',()=>{
+ if(!guarded||ended)return;
+ try{history.pushState({duet:true},'',base)}catch{}
+ leavePrompt()
+});
+function switchToManual(){
+ if(!room)return;
+ cleanup();location.replace(base.split('?')[0]+'?manual='+(guest?'guest':'host')+'&t='+Date.now())
+}
+$('switchManual').onclick=switchToManual;
+async function copyAuto(){
+ try{
+  await navigator.clipboard.writeText($('autoUrl').value);
+  text('copyAuto','已复制 · 再次复制')
+ }catch{
+  $('autoUrl').select();text('copyAuto','复制邀请链接');
+  tip('复制受限，请手动复制选中的完整链接。',true)
+ }
+}
+$('copyAuto').onclick=copyAuto;
+async function transport(secret,label,payload,until,epoch){
+ const direction=payload!==undefined;
+ const aad=encode('duet-v6/'+label);
+ const key=await crypto.subtle.importKey('raw',toBytes(secret),'AES-GCM',false,['encrypt','decrypt']);
+ const path=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',encode('duet-path/'+secret+'/'+label))));
+ const url='https://ppng.io/duet-'+path;
+ let body;
+ if(direction){
+  const iv=random(12);
+  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,encode(JSON.stringify(payload))));
+  body=hex(iv)+btoa(String.fromCharCode(...cipher))
+ }
+ let failures=0;
+ while(!ended&&room.epoch===epoch&&Date.now()<until){
+  const ctrl=new AbortController();room.pending.add(ctrl);
+  const timeout=setTimeout(()=>ctrl.abort(),Math.min(label==='join'&&!direction?45000:20000,until-Date.now()));
+  try{
+   const r=await fetch(url,{method:direction?'POST':'GET',body,redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal});
+   if(!r.ok||Number(r.headers.get('content-length'))>100000)throw Error('signal');
+   const reader=r.body.getReader(),decoder=new TextDecoder();
+   let wire='';
+   for(;;){
+    const f=await reader.read();if(f.done)break;
+    wire+=decoder.decode(f.value,{stream:true});
+    if(wire.length>100000){await reader.cancel();throw Error('limit')}
+   }
+   if(ended||room.epoch!==epoch)throw Error('obsolete');
+   if(direction){if(/\[ERROR\]/i.test(wire))throw Error('publish');return}
+   if(!/^[a-f0-9]{24}[A-Za-z0-9+/]+=*$/.test(wire))throw Error('invalid');
+   const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:toBytes(wire.slice(0,24)),additionalData:aad},key,decode(wire.slice(24)));
+   return JSON.parse(decoder.decode(data))
+  }catch(e){
+   if(ended||room.epoch!==epoch)throw e;
+   if(!ctrl.signal.aborted&&++failures>=3)throw Error('signal');
+   await wait(900+Math.min(failures,3)*500)
+  }finally{clearTimeout(timeout);room.pending.delete(ctrl)}
+ }
+ throw Error('timeout')
+}
+function cancelRound(){
+ if(!room)return;
+ room.epoch++;
+ for(const c of room.pending)c.abort();
+ clearTimeout(room.retry);clearTimeout(room.timeout);clearTimeout(room.guard);
+ clearInterval(room.clock)
+}
+function inRound(n){return room&&!ended&&room.epoch===n}
+function quickStatus(title,detail){
+ text('autoTitle',title);text('autoDesc',detail);
+ if(!mediaActive){scene('autoBox');text('title',title)}
+}
+async function startQuick(){
+ if(room||pc||capture||ended||selecting)return;
+ guest=!!joinMatch;
+ const token=guest?joinMatch[1]:hex(random(32));
+ room={token,visitor:guest?hex(random(16)):null,epoch:0,tries:0,pending:new Set(),phase:'waiting',seen:new Set(),trusted:false};
+ const end=Date.now()+(guest?65000:600000);
+ if(!guest){
+  const landing=location.protocol==='file:'?'https://newkinghaaland.github.io/duet-screen/join.html':new URL('join.html',base).href;
+  $('autoUrl').value=landing+'#D6-'+token;show('autoLinkBox');copyAuto();
+  const count=()=>text('inviteClock','仅限一人 · '+Math.max(0,Math.ceil((end-Date.now())/1000))+' 秒内加入');
+  count();room.clock=setInterval(count,1000)
+ }
+ guardPage();show('leave');show('extraRow',false);
+ text('status',guest?'正在加入':'等待加入');tip('邀请链接只发给对方，双方都请保持页面打开。');
+ quickStatus(guest?'正在联系房主':'等待对方加入',guest?'正在安全交换配对信息，无需复制回复。':'请私下发送邀请链接。iPad 用 Safari 打开，点「加入放映」即可。');
+ const n=room.epoch;
+ try{
+  if(!window.RTCPeerConnection||!crypto.subtle)throw Error();
+  if(guest)await transport(token,'join',{visitor:room.visitor},end,n);
+  else{
+   const knock=await transport(token,'join',undefined,end,n);
+   if(!/^[a-f0-9]{32}$/.test(knock?.visitor))throw Error();
+   room.visitor=knock.visitor
+  }
+  if(!inRound(n))return;
+  clearInterval(room.clock);show('autoLinkBox',false);$('autoUrl').value='';
+  startRound()
+ }catch{
+  if(inRound(n))fail(Date.now()>=end?'未在有效期内联系上对方，请使用新邀请。':'快速配对服务暂不可用，请改用手动配对。')
+ }
+}
+$('quick').onclick=startQuick;
+function clearPeer(){
+ clearInterval(netTimer);clearInterval(interval);clearTimeout(closeTimer);clearTimeout(checkTimer);clearTimeout(disconnectTimer);
+ clearInterval(hostTest?.timer);clearInterval(rxTest?.timer);
+ if(hostTest||rxTest){hostTest=rxTest=null;busy(false)}
+ if(pc){
+  pc.ontrack=pc.onconnectionstatechange=pc.oniceconnectionstatechange=pc.onicecandidateerror=null;
+  for(const c of [ctrl,bulk])if(c)c.onopen=c.onclose=c.onmessage=null;
+  pc.close()
+ }
+ pc=ctrl=bulk=audioSender=videoSender=null;
+ paired=opened=confirmed=peerOK=codeReady=false;
+ lastPing=0;prev=null;rxStream=new MediaStream();
+ netMac=netPad=null;netLive=false;
+ Object.assign(pathInfo,{everIce:false,errors:new Set(),trace:[],requests:0,responses:0,succeeded:false,checks:false,cut:false});
+ text('code','');$('ok').disabled=false;text('ok','一致，确认配对');
+ if(capture?.attaching){releaseCapture();captureControls()}
+ resetEncoder(false);
+ show('controls',mediaActive);show('switchManual',!room.trusted);
+ $('test').disabled=true;
+ if(guest)video.srcObject=null
+}
+function recover(){
+ if(ended||!room||room.phase==='retry')return;
+ if(room.tries>=2)return fail('重试后仍未连通。请检查网络，或改用手动配对。');
+ room.tries++;room.phase='retry';cancelRound();clearPeer();
+ text('status','正在重连');show('recovery');
+ text('recovery','正在重连 · '+room.tries+'/2'+(mediaActive&&!guest?'　原窗口恢复后继续共享，随时可以停止。':'　请保持页面在前台。'));
+ quickStatus('正在重新连接','正在更新双方的网络地址，无需重新发送链接。');
+ room.retry=setTimeout(startRound,1200*room.tries)
+}
+async function startRound(){
+ if(ended)return;
+ cancelRound();const n=room.epoch;
+ const secret=room.trusted?room.resume:room.token;
+ const label=room.visitor+'/offer';
+ const end=Date.now()+68000;
+ room.phase='negotiating';room.timeout=setTimeout(()=>{if(inRound(n)&&!opened)recover()},90000);
+ if(!room.tries)quickStatus('正在建立直连','正在交换加密后的网络地址，等待配对码。');
+ text('status',room.tries?'正在重连':'正在直连');
+ try{
+  let offer,answer;
+  if(guest){
+   const packet=await transport(secret,label,undefined,end,n);
+   if(!inRound(n))return;
+   if(!/^[a-f0-9]{32}$/.test(packet.nonce)||room.seen.has(packet.nonce)||typeof packet.sdp!=='string')throw Error();
+   room.seen.add(packet.nonce);
+   offer={type:'offer',sdp:packet.sdp};
+   startRTC();rememberPacket(offer);await pc.setRemoteDescription(offer);
+   if(!inRound(n))return;
+   answer=await localDescription(await pc.createAnswer());
+   if(!inRound(n))return;
+   // Start local channel checks immediately. A delivered POST can finish late.
+   transport(secret,room.visitor+'/'+packet.nonce,{sdp:answer.sdp},end,n).catch(()=>{if(inRound(n)&&!opened)recover()})
+  }else{
+   startRTC();offer=await localDescription(await pc.createOffer());if(!inRound(n))return;
+   const nonce=hex(random(16));
+   transport(secret,label,{nonce,sdp:offer.sdp},end,n).catch(()=>{if(inRound(n)&&!opened&&!pc?.remoteDescription)recover()});
+   if(!inRound(n))return;
+   const packet=await transport(secret,room.visitor+'/'+nonce,undefined,end,n);
+   if(!inRound(n)||typeof packet.sdp!=='string')throw Error();
+   answer={type:'answer',sdp:packet.sdp};rememberPacket(answer);await pc.setRemoteDescription(answer)
+  }
+  if(!inRound(n))return;
+  clearTimeout(room.timeout);
+  room.timeout=setTimeout(()=>{if(inRound(n)&&!opened)recover()},35000);
+  await setCode(offer,answer)
+ }catch{if(inRound(n))recover()}
+}
+function directOpened(){
+ const a=room;
+ clearTimeout(a.timeout);a.phase='checking';show('recovery',false);
+ if(a.trusted){
+  confirmed=peerOK=true;ready();return
+ }
+ if(guest){
+  show('ok',false);text('check','把六位码告诉房主，等待房主核对。若不一致请退出。');
+  confirmed=true;send('ok');ready()
+ }else text('check','请与对方核对六位码，一致后再确认放映。')
+}
+async function resumeVideo(){
+ const c=capture,n=room.epoch;
+ if(guest||!mediaActive||!c)return;
+ try{
+  await Promise.all([videoSender.replaceTrack(c.track),audioSender.replaceTrack(c.audio)]);
+  if(capture!==c||!inRound(n))return;
+  await applyRate();
+  if(capture!==c||!inRound(n))return;
+  resetEncoder(true);send('video',true);tip('已重新连接，正在共享原窗口和声音。')
+ }catch{if(inRound(n)&&capture===c)await stop('连接已恢复，请重新选择播放窗口。')}
+}
+function quickReady(){
+ const resume=room.trusted;
+ room.trusted=true;room.tries=0;room.phase='online';room.token=null;room.silent=0;
+ show('recovery',false);show('netPanel',false);$('test').disabled=!!capture||mediaActive;
+ if(resume){
+  if(guest&&mediaActive)video.srcObject=rxStream;
+  if(!guest&&mediaActive)resumeVideo();
+  else if(!guest){send('video',false);if(capture)captureControls()}
+ }
+}
+if(joinMatch){
+ text('heading','加入双人放映厅');text('intro','仅加入你信任的邀请。点一下即可直连，房主会核对配对码。');text('quick','加入放映');
+ show('create',false);show('tryWindow',false);text('manual','改用手动配对');
+ try{history.replaceState(null,'',base)}catch{}
+}
+
+if(!fragment&&location.search){
+ const manualRole=new URLSearchParams(location.search).get('manual');
+ if(manualRole==='host'||manualRole==='guest'){
+  try{history.replaceState(null,'',base.split('?')[0])}catch{}
+  $(manualRole==='host'?'create':'manual').onclick()
+ }
+}
 if(/^TY1[ZB]-/.test(fragment)){
  $('manual').onclick();$('incoming').value=fragment;
  try{history.replaceState(null,'',base)}catch{}
