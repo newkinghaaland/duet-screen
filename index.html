@@ -1,0 +1,555 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d1019"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'sha256-GTLWUTNSf5aHIVFTuRrQBx7jL0JwXMBlNTHNUVi4/fg='; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>同映 · 直连版</title>
+<style>
+:root{color-scheme:dark;--muted:#a7b2c6;--accent:#b3ecdd;--line:#2b3344}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 15%,#1c2338,transparent 60%),#0d1019;color:#f6f8ff;font:16px/1.6 system-ui,"PingFang SC",sans-serif;min-height:100vh}
+main{width:min(1200px,93%);margin:auto;padding:24px 0}header,.row,.bar,.brand{display:flex;align-items:center;gap:12px}header,.bar{justify-content:space-between}header{margin-bottom:26px}.brand{font-size:23px;font-weight:650;letter-spacing:3px}.brand span{font:12px ui-monospace,monospace;color:#b4bfd6;letter-spacing:3px}
+button,input,select{font:inherit;border:1px solid #394359;border-radius:11px;color:inherit;background:#242c3e;padding:11px 16px}button,select,summary{cursor:pointer}button:hover{filter:brightness(1.13)}button:disabled{opacity:.42;cursor:default}.primary{background:var(--accent);color:#112825;border-color:transparent;font-weight:650}button:focus-visible{outline:3px solid #f2b98b}#leave{font-size:14px;padding:6px 14px}
+#status{font-size:14px;color:var(--accent)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:20px}aside,.panel{background:#151b29;border:1px solid var(--line);border-radius:20px;padding:22px}
+#screen{position:relative;overflow:hidden;border-radius:20px;aspect-ratio:16/9;background:#05060a;isolation:isolate}#sky,video{width:100%;height:100%;position:absolute;inset:0}video{object-fit:contain;background:#020304}#screen:fullscreen{border-radius:0}
+#caption{position:absolute;left:5%;bottom:8%;text-shadow:0 2px 15px #080d20}#caption small{color:#ddedfa;letter-spacing:3px}h1{font-size:clamp(23px,3.1vw,45px);line-height:1.25;letter-spacing:1px;margin:6px 0}h2,h3{margin:0;font-size:19px}h3{font-size:16px}p{margin:10px 0 18px;color:var(--muted)}small,details,footer{font-size:14px;color:var(--muted)}
+aside{display:flex;flex-direction:column;justify-content:center}aside button{width:100%}#qr{display:block;background:white;width:min(178px,100%);margin:12px auto;border-radius:10px}input{font-size:14px;min-width:0;width:100%;margin-bottom:8px}#code{font:600 34px monospace;letter-spacing:6px;color:var(--accent);margin:12px 0}#controls{margin-top:18px;flex-wrap:wrap}#controls button{flex:1;white-space:nowrap}#controls select{min-width:110px}#tip{margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}#tip.warn{color:#ffbd98}
+.panel{margin-top:20px}.stats{display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 8px;gap:12px}.stats div{display:flex;flex-direction:column}.stats b{font-size:clamp(18px,2.2vw,28px);font-variant-numeric:tabular-nums;font-weight:550}.stats div:first-child b{color:var(--accent)}
+#plot{display:block;width:100%;height:95px}#summary{color:var(--accent);margin:8px 0 0}#summary:empty{display:none}#hint{font-size:14px;color:var(--muted);text-align:right}progress{width:100%;accent-color:var(--accent)}#play{position:absolute;inset:0;margin:auto;height:56px;width:180px}footer{padding:20px 2px}summary{color:#d3dbea}details p{max-width:82ch}a{color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:950px){.layout{grid-template-columns:minmax(0,1fr) 270px;gap:12px}aside{padding:16px}.panel{padding:16px}.brand span{display:none}}
+@media(max-width:800px){main{padding:14px 0}header{margin-bottom:14px}.layout{display:flex;flex-direction:column}aside{order:-1}aside:has(#invite:not([hidden])){order:1}.stats{grid-template-columns:repeat(3,1fr)}.bar{flex-wrap:wrap}#controls{gap:8px}button,select{padding:10px}#hint{font-size:13px}#qr{width:148px}}
+body.watching .layout{display:block}body.watching aside{display:none}body.watching #screen{max-height:78vh;width:100%}
+#tryWindow{margin-top:10px}
+#monitor{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#131b28;border:1px solid var(--line);border-radius:13px;padding:12px 15px}
+#signal{width:110px;height:10px;background:#2d384e;border-radius:10px;overflow:hidden}
+#level{height:100%;background:var(--accent);width:0;transition:width .12s}
+#sound{color:var(--accent);font-size:14px}#sound.warn{color:#ffbd98}
+#sendNow{margin-left:auto}#cancelPreview{background:transparent}#controls select{padding:11px 12px}
+#previewTag{position:absolute;top:14px;left:14px;padding:5px 12px;font-size:14px;background:#0e1422ed;border-radius:8px;color:var(--accent)}
+@media(max-width:800px){#sendNow{margin-left:0}#monitor button{flex:1}body.previewing aside{display:none}}
+#manual,#pasteAnswer,#copyPacket,#startOffer,#readOffer{margin-top:10px}
+#cacheNote{display:block;margin-top:12px;color:var(--muted);font-size:14px}
+#manualBox select,#manualBox textarea{width:100%;font:inherit;border:1px solid #394359;border-radius:10px;background:#101724;color:#e2eefc;padding:10px}
+#manualBox textarea{resize:vertical;display:block;margin-top:8px;font-size:16px;word-break:break-all;line-height:1.3}
+#manualBox p{font-size:15px;margin:8px 0 12px}#manualBox label{margin-top:12px;display:block;font-size:14px;color:var(--accent)}
+#manualError{color:#ffbd98}#manualError:empty{display:none}
+</style></head><body><main>
+<header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#b3ecdd" stroke-width="3.3"><rect x="3" y="7" width="25" height="22" rx="6"/><rect x="12" y="12" width="25" height="22" rx="6" fill="#141b28"/><path d="M22 18L29 23L22 28Z" stroke-width="1" fill="#b3ecdd"/></svg>同映<span>DUET</span></div><div class="row"><span id="status">尚未连接</span><button hidden id="leave">退出</button></div></header>
+<div class="layout"><section><div id="screen"><canvas id="sky" width="1600" height="900"></canvas><div id="caption"><small>私人放映厅</small><h1 id="title">两个人，一场电影。</h1></div><video hidden id="movie" autoplay playsinline muted></video><span hidden id="previewTag">本机预览 · 未发送</span><button hidden id="play" class="primary">轻点播放并开声</button></div>
+<div id="controls" class="row" hidden><button id="test">测速 30 秒</button><select id="source" aria-label="选择共享来源"><option value="window">夸克客户端窗口</option><option value="browser">Chrome 标签页</option></select><select id="rate" aria-label="视频码率上限"><option>6 Mbps</option><option selected>10 Mbps</option><option>14 Mbps</option></select><button id="share" class="primary">选择窗口</button><button hidden id="full">全屏</button></div>
+<div id="monitor" hidden><small id="captureSize">本机采集</small><div id="signal" aria-hidden="true"><div id="level"></div></div><span id="sound" role="status">检测声音中</span><button id="cancelPreview">结束预览</button><button class="primary" id="sendNow" disabled>确认放映</button></div>
+<p id="tip" role="status" aria-live="polite">免登录 · 双方直连 · 影片不经过网页服务器</p></section>
+<aside id="panel">
+<div id="start"><h2 id="heading">双人放映厅</h2><p id="intro">Mac 发出邀请，iPad 回传一段文本。双方核对 6 位数后即可测速或放映。</p><button id="create" class="primary">Mac 发起放映</button><button id="manual">iPad 加入放映</button><button id="tryWindow" hidden>本机试播夸克窗口</button><small id="cacheNote" role="status"></small></div>
+<div id="manualBox" hidden>
+<h2 id="manualTitle">手动配对</h2><p id="manualHelp">Mac 生成邀请，iPad 粘贴邀请。请先确定两端网络，再开始配对。</p>
+<div id="roles"><select id="linkMode" aria-label="网络环境"><option value="lan">同一 Wi-Fi · 不用 STUN</option><option value="remote" selected>异地 · 尝试 STUN</option></select>
+<button id="startOffer" class="primary">Mac 生成邀请</button></div>
+<div id="outputBox" hidden><label id="packetLabel" for="packet">邀请文本</label><textarea rows="2" readonly spellcheck="false" id="packet"></textarea><button id="linkCopy" style="margin-top:8px" class="primary" hidden>复制邀请链接</button><button id="copyPacket">复制邀请</button></div>
+<div id="inputBox"><label id="inLabel" for="incoming">粘贴 Mac 的邀请文本或完整邀请链接</label><textarea rows="3" id="incoming" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="粘贴完整配对文本"></textarea>
+<button id="readOffer">iPad 生成回复</button><button id="pasteAnswer" class="primary" hidden>Mac 确认连接</button></div>
+<p id="manualError" role="alert"></p></div>
+<div id="verify" hidden><h2>核对两边的配对码</h2><div id="code"></div><p id="check">请通过聊天或电话确认对方看到相同的数字，再允许共享。</p><button id="ok" class="primary">一致，确认配对</button></div>
+<div id="ready" hidden><h2 id="readyTitle">直连已建立</h2><p id="desc">测速会向对方发送约 45 MB 数据。请保持两端页面打开。</p><progress hidden id="progress" max="30" value="0"></progress><small id="sub">仅两人 · 未配置 TURN 中转</small></div>
+</aside></div>
+<section class="panel"><div class="bar"><h2>接收质量</h2><span id="hint">目标 10 Mbps · 等待配对</span></div>
+<div class="stats"><div><small id="label">实收速率 · Mbps</small><b id="speed">—</b></div><div><small>往返延迟 · ms</small><b id="ping">—</b></div><div><small id="lossLabel">丢包率 · %</small><b id="loss">—</b></div><div><small>接收分辨率</small><b id="size">—</b></div><div><small>帧率 · fps</small><b id="fps">—</b></div></div>
+<canvas id="plot" aria-label="最近 30 秒接收速率，虚线为 10 Mbps"></canvas><p id="summary"></p></section>
+<footer><details><summary>直连原理、隐私与排障</summary><p>直连版通过你们选择的聊天工具交换配对文本，包含临时网络地址，请私下传递并核对六位数。手动同一 Wi-Fi 模式不使用 STUN，异地模式尝试通过 Cloudflare 和 Google 的 STUN 服务器发现网络地址。离线缓存仅保存网页，不含房间信息。清除缓存或浏览器回收存储后需重新加载。</p><p>只在 Safari 或 Chrome 的独立窗口打开。连接失败时请重新配对，检查网络是否允许 UDP。浏览器有时会隐藏 IP 版本。没有 TURN 兜底，无需开放端口或关防火墙。</p><p>Mac 用 Chrome 选择夸克的独立播放窗口，并启用窗口音频。Chrome 可能会采集整个夸克应用的声音，请先暂停夸克其他播放。画面只选播放器窗口，不要选整个屏幕。先在预览区核对画面及音量；配对后点「确认放映」才会向对方发送。若没有声音选项，检查系统设置里的「隐私与安全性 → 屏幕与系统音频录制」和 Chrome 权限。也可改用 Chrome 标签页播放夸克网页版，并勾选标签页音频。换片或浏览文件前先停止共享。若片源限制录屏导致黑屏，请停止共享。iPad 应保持前台。页面刷新或退出后需重新配对。</p><p>测速按约 12 Mbps 发送，统计接收数据量和未收到的消息比例。实播则统计接收端视频流，不含音频。网络和浏览器可能降码率，视频上限不保证实际速率。</p></details></footer>
+</main><script>'use strict';
+const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v, show=(id,on=true)=>$(id).hidden=!on;
+function tip(s,warn=false){text('tip',s);$('tip').classList.toggle('warn',warn)}
+function scene(name){for(const id of ['start','verify','ready','manualBox'])show(id,id===name)}
+function paint(){
+ const c=$('sky').getContext('2d');let seed=736;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ function disc(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+ let g=c.createLinearGradient(0,0,0,900);
+ ['#101736','#313469','#865a86','#ffad87','#674d78','#213458','#0b1124'].forEach((k,i)=>g.addColorStop(i/6,k));
+ c.fillStyle=g;c.fillRect(0,0,1600,900);
+ for(let i=0;i<400;i++)disc(1600*rand(),400*rand(),rand()*1.7,'#fffc');
+ c.shadowColor='#ffb687';c.shadowBlur=85;disc(1060,320,118,'#ffddaf');c.shadowBlur=0;
+ for(let i=0;i<4;i++){
+ c.fillStyle=['#84567c','#543e69','#342e56','#1a2342'][i];c.beginPath();c.moveTo(0,564);
+ for(let x=0;x<=1600;x+=4){
+ const y=380+i*40-135*Math.abs(x-1040)/1040+Math.sin(x/110+i*6)*35+Math.cos(x/47+i*2)*20+rand()*9;
+ c.lineTo(x,y)}
+ c.lineTo(1600,564);c.fill()}
+ for(let i=0;i<1800;i++){
+ let x=rand()*1600,y=rand()*335;
+ c.fillStyle=Math.abs(x-1060)<(65+y*.5)*rand()?'#ffcf9380':'#e8a9c828';
+ c.fillRect(x,564+y,rand()*56,1+rand()*3)}
+ for(let k=0;k<2;k++){
+ c.save();if(k){c.translate(1600,0);c.scale(-1,1)}
+ c.fillStyle='#0a1122';
+ for(let x=0;x<760-k*370;x+=5){
+ const y=560+x*.44, h=(20+rand()*215)*Math.exp(-x/210);
+ c.fillRect(x,y,6,900-y);
+ for(let j=0;j<4;j++){c.beginPath();c.moveTo(x,y-h+j*h*.19);c.lineTo(x-h*.105,y-h*.55+j*h*.19);c.lineTo(x+h*.105,y-h*.55+j*h*.19);c.fill()}}
+ c.restore()}
+ g=c.createLinearGradient(0,560,0,900);g.addColorStop(0,'#070d1a00');g.addColorStop(1,'#070d1ae0');c.fillStyle=g;c.fillRect(0,560,1600,340)
+}
+paint();
+let historyPoints=[];
+function chart(n){
+ if(Number.isFinite(n)){historyPoints.push(n);historyPoints=historyPoints.slice(-30)}
+ const el=$('plot'),w=el.clientWidth,h=95;el.width=w*2;el.height=h*2;
+ const c=el.getContext('2d');c.scale(2,2);const y=v=>h-6-v*(h-18)/Math.max(16,...historyPoints);
+ c.font='12px system-ui';c.fillStyle='#99a9c1';c.fillText('10 Mbps',0,y(10)+4);
+ c.strokeStyle='#647086';c.setLineDash([4,5]);c.beginPath();c.moveTo(65,y(10));c.lineTo(w,y(10));c.stroke();
+ c.beginPath();c.setLineDash([]);c.strokeStyle='#a8efda';c.lineWidth=2;
+ historyPoints.forEach((v,i)=>c.lineTo(66+i*(w-68)/29,y(v)));c.stroke();
+ if(historyPoints.length){c.lineTo(66+(historyPoints.length-1)*(w-68)/29,h);c.lineTo(66,h);c.fillStyle='#a8efda12';c.fill()}
+}
+chart();window.addEventListener('resize',()=>chart());
+let guest=false,manualMode=false,lanOnly=false;
+const fragment=location.hash.slice(1),base=location.href.split('#')[0],video=$('movie');
+const hex=buf=>Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
+const random=n=>crypto.getRandomValues(new Uint8Array(n));
+const encode=s=>new TextEncoder().encode(s), decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let pc,ctrl,bulk,audioSender,videoSender,stream,deadline,ended=false,paired=false,confirmed=false,peerOK=false,opened=false;
+let interval,linkTimer,closeTimer,disconnectTimer,checkTimer,hostTest,rxTest,mediaActive=false,rxStream=new MediaStream();
+function send(type,value){if(ctrl?.readyState==='open')ctrl.send(JSON.stringify({type,value}))}
+function cleanup(){
+ if(ended)return;ended=true;try{send('bye')}catch{}clearInterval(interval);clearInterval(linkTimer);clearTimeout(closeTimer);clearTimeout(checkTimer);clearTimeout(disconnectTimer);
+ clearInterval(hostTest?.timer);clearInterval(rxTest?.timer);
+ 
+ releaseCapture();pc?.close();video.srcObject=null
+}
+function exit(){cleanup();if(location.hash)history.replaceState(null,'',base);location.reload()}
+$('leave').onclick=exit;
+addEventListener('pagehide',cleanup);
+addEventListener('pageshow',e=>{if(e.persisted)location.replace(base)});
+function fail(message){
+ if(ended)return;cleanup();document.body.classList.remove('watching');scene('start');show('controls',false);show('tryWindow',false);show('manual',false);show('movie',false);show('play',false);
+ text('status','已断开');text('title','放映已结束');text('heading','重新连接');text('intro',message);text('create','返回首页');$('create').disabled=false;$('create').onclick=exit;tip('每次连接都需要新的邀请和回复。',true)
+}
+async function localDescription(desc){
+ await pc.setLocalDescription(desc);
+ for(let i=0;i<(manualMode?120:60)&&pc.iceGatheringState!=='complete'&&!ended;i++)await wait(100);
+ if(!pc.localDescription.sdp.includes('a=candidate:'))throw Error('浏览器未提供可用网络地址，请在独立浏览器中检查 WebRTC 设置。');
+ return pc.localDescription.toJSON()
+}
+function startRTC(){
+ pc=new RTCPeerConnection({iceServers:lanOnly?[]:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}]});
+ if(!guest){
+ videoSender=pc.addTransceiver('video',{direction:'sendonly'}).sender;
+ audioSender=pc.addTransceiver('audio',{direction:'sendonly'}).sender
+ }
+ pc.ontrack=e=>{if(guest){rxStream.addTrack(e.track);video.srcObject=rxStream}};
+ ctrl=pc.createDataChannel('control',{negotiated:true,id:0});
+ bulk=pc.createDataChannel('probe',{negotiated:true,id:2,ordered:false,maxRetransmits:0});bulk.binaryType='arraybuffer';
+ ctrl.onopen=bulk.onopen=connect;
+ ctrl.onmessage=e=>{try{receive(JSON.parse(e.data))}catch{}};
+ bulk.onmessage=e=>{if(rxTest&&e.data.byteLength===12000&&new DataView(e.data).getUint32(0)===rxTest.token)rxTest.count++};
+ ctrl.onclose=()=>fail('另一端已退出，或连接已关闭。');
+ pc.onconnectionstatechange=()=>{
+ if(ended)return;
+ if(pc.connectionState==='failed')return fail(connectionReason());
+ if(pc.connectionState==='disconnected'){text('status','正在恢复连接');clearTimeout(disconnectTimer);disconnectTimer=setTimeout(()=>fail('网络连接中断。'),15000)}
+ if(pc.connectionState==='connected'){clearTimeout(disconnectTimer);if(paired)text('status','P2P 已直连')}
+ }
+}
+let codeReady=false;
+async function setCode(offer,answer){
+ const digest=await crypto.subtle.digest('SHA-256',encode(offer.sdp+'|'+answer.sdp));
+ text('code',String(new DataView(digest).getUint32(0)%1000000).padStart(6,'0'));codeReady=true;connect()
+}
+function connect(){
+ if(ended||opened||!codeReady||ctrl.readyState!=='open'||bulk.readyState!=='open')return;
+ opened=true;clearTimeout(closeTimer);clearInterval(linkTimer);scene('verify');text('title','两端已直连');text('readyTitle','直连已建立');text('desc','测速会向对方发送约 45 MB 数据。请保持两端页面打开。');text('status','待核对');
+ tip('核对配对码后，双方都点击确认。不一致请立即退出。');
+ 
+ checkTimer=setTimeout(()=>{if(!paired)fail('配对确认超时。')},180000)
+}
+$('ok').onclick=()=>{confirmed=true;send('ok');$('ok').disabled=true;text('ok','等待对方确认');ready()};
+function ready(){
+ if(!confirmed||!peerOK||paired||!opened)return;
+ paired=true;clearTimeout(checkTimer);scene('ready');show('controls');text('status','P2P 已直连');text('title',guest?'等待房主放映':'准备好放映了');
+ if(guest){show('source',false);show('test',false);show('rate',false);show('share',false);text('desc','可以请房主开始测速或放映。收到影片后，轻点画面上的按钮打开声音。')}
+ tip(guest?'请保持 Safari 在前台。':'打开夸克客户端播放影片。选择播放窗口并勾选应用音频，预览后再放映。');
+ interval=setInterval(tick,1000);tick()
+}
+let prev,mode='idle',lastPing=0;
+const now=()=>performance.now();
+function reset(next){
+ mode=next;prev=null;historyPoints=[];chart();text('summary','');
+ for(const id of ['speed','loss','size','fps'])text(id,'—');
+ text('label',next==='video'?'实收视频 · Mbps':'实收速率 · Mbps');
+ text('lossLabel',next==='video'?'视频丢包 · %':'未收消息 · %')
+}
+function reading(r){
+ if(Number.isFinite(r.speed)){text('speed',r.speed.toFixed(2));chart(r.speed)}
+ if(r.size)text('size',r.size);
+ if(Number.isFinite(r.fps))text('fps',Math.round(r.fps));
+ if(Number.isFinite(r.loss))text('loss',r.loss.toFixed(2))
+}
+async function tick(){
+ if(!paired||ended)return;
+ send('ping',now());
+ if(lastPing&&now()-lastPing>5000)text('ping','—');
+ try{
+ const stats=await pc.getStats();
+ let pair,media;
+ stats.forEach(x=>{
+ if(x.type==='transport'&&x.selectedCandidatePairId)pair=stats.get(x.selectedCandidatePairId);
+ if(!pair&&x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')pair=x;
+ if(x.type==='inbound-rtp'&&(x.kind||x.mediaType)==='video'&&!x.isRemote)media=x
+ });
+ if(pair){
+ const a=stats.get(pair.localCandidateId),b=stats.get(pair.remoteCandidateId),addr=[a?.address,a?.ip,b?.address,b?.ip].filter(Boolean);
+ const family=addr.some(s=>s.includes(':'))?'IPv6':addr.some(s=>/^\d+\./.test(s))?'IPv4':'IP 版本未披露';
+ text('hint','P2P · '+family+' · '+(a?.protocol||'').toUpperCase()+'  /  目标 10 Mbps')
+ }else text('hint','P2P · 浏览器未披露路径');
+ if(guest&&media&&mode==='video'){
+ const m=media,p=prev;prev=m;
+ if(!p||p.ssrc!==m.ssrc||m.timestamp<=p.timestamp)return;
+ const dt=(m.timestamp-p.timestamp)/1000,dl=Math.max(0,m.packetsLost-p.packetsLost),received=m.packetsReceived-p.packetsReceived;
+ const width=m.frameWidth||video.videoWidth,height=m.frameHeight||video.videoHeight;
+ const r={speed:Math.max(0,m.bytesReceived-p.bytesReceived)*8/dt/1e6,loss:received+dl?100*dl/(received+dl):null,size:width?width+'×'+height:null,fps:m.framesPerSecond??((m.framesDecoded-p.framesDecoded)/dt)};
+ reading(r);send('reading',r)
+ }
+ }catch{}
+}
+function busy(on){
+ show('progress',on);$('progress').value=0;$('test').disabled=on;$('share').disabled=on;
+ text('readyTitle',on?'正在测试直连':'直连已建立');text('desc',on?'正在按 12 Mbps 发送测试数据，保持两边页面可见。':'可以重复测试，或直接共享电影。');
+ if(on){reset('probe');tip('30 秒传输约 45 MB。图中虚线是 10 Mbps 目标。')}
+}
+function result(r){
+ busy(false);mode='idle';text('loss',r.loss.toFixed(2));text('speed',r.avg.toFixed(2));
+ const ok=r.avg>=10&&r.good>=27&&r.loss<1;
+ text('summary',(ok?'本次达到目标':'本次未稳定达标')+' · 平均 '+r.avg.toFixed(2)+' Mbps · '+r.good+' / 30 秒达到 10 Mbps · 未收 '+r.loss.toFixed(2)+'%');
+ tip(ok?'数据通道测试通过。还需播放高动态片段，检查实收视频码率和帧率。':'建议保持窗口前台、靠近路由器再测，或尝试 6 Mbps 视频上限。',!ok)
+}
+$('test').onclick=()=>{
+ if(hostTest||mediaActive||!paired)return;
+ busy(true);hostTest={token:new DataView(random(4).buffer).getUint32(0),sent:0};
+ send('prepare',hostTest.token);
+ checkTimer=setTimeout(()=>fail('测速没有收到反馈，请保持两端页面在前台并重新连接。'),50000)
+};
+function startSending(){
+ const t=hostTest;if(!t||t.timer)return;
+ const bytes=new Uint8Array(12000);new DataView(bytes.buffer).setUint32(0,t.token);
+ t.start=now();t.timer=setInterval(()=>{
+ const elapsed=now()-t.start;
+ if(elapsed>=30000){
+ clearInterval(t.timer);send('finish',{sent:t.sent,duration:elapsed});return
+ }
+ const due=Math.floor(elapsed/8);
+ for(let i=0;i<6&&t.sent<due&&bulk.bufferedAmount<256000&&bulk.readyState==='open';i++){
+ try{bulk.send(bytes);t.sent++}catch{break}
+ }
+ },8)
+}
+function startReceiving(token){
+ busy(true);const t=rxTest={token,count:0,last:0,samples:[],start:now(),time:now()};
+ t.timer=setInterval(()=>{
+ const n=now(),speed=(t.count-t.last)*.096*1000/(n-t.time);
+ t.last=t.count;t.time=n;t.samples.push(speed);
+ const r={speed,seconds:Math.min(30,t.samples.length)};$('progress').value=r.seconds;reading(r);send('reading',r)
+ },1000);
+ send('go')
+}
+async function finishReceiving(v){
+ const t=rxTest;if(!t)return;
+ await wait(450);clearInterval(t.timer);
+ const r={avg:t.count*.096*1000/Math.max(30000,v.duration),loss:v.sent?Math.max(0,100*(1-t.count/v.sent)):100,good:t.samples.slice(0,30).filter(s=>s>=10).length};
+ rxTest=null;send('result',r);result(r)
+}
+function receive({type,value:v}){
+ if(type==='bye')return fail('对方已退出房间。');
+ if(type==='ok'){peerOK=true;ready();return}
+ if(!paired)return;
+ if(type==='ping')return send('pong',v);
+ if(type==='pong'){lastPing=now();text('ping',Math.round(lastPing-v));return}
+ if(guest){
+ if(type==='prepare'&&!rxTest&&!mediaActive)startReceiving(v);
+ if(type==='finish'&&rxTest)finishReceiving(v);
+ if(type==='video'&&!rxTest){if(v){video.srcObject=rxStream;display(true)}else display(false)}
+ }else{
+ if(type==='go')startSending();
+ if(type==='reading'&&(hostTest||mediaActive)){reading(v);if(v.seconds)$('progress').value=v.seconds}
+ if(type==='result'&&hostTest){clearInterval(hostTest.timer);clearTimeout(checkTimer);hostTest=null;result(v)}
+ }
+}
+function display(on){
+ mediaActive=on;document.body.classList.toggle('watching',on);show('movie',on);show('full',on);show('play',guest&&on);
+ $('test').disabled=on;text('share',on?'停止共享':sourceButton());
+ if(on){
+ reset('video');video.muted=true;
+ video.play().catch(()=>{if(mediaActive)show('play',true)});
+ tip(guest?'轻点播放并打开声音。房主控制影片进度。':'正在发送画面和声音。换片或浏览文件前先停止共享。');
+ }else{
+ mode='idle';video.pause();text('title','放映已暂停');tip('共享已停止，连接仍然保留。');text('desc',guest?'等待房主再次共享。':'可以重新测速或共享其他影片。')
+ }
+}
+$('play').onclick=async()=>{video.muted=!guest;try{await video.play();show('play',false)}catch{tip('无法播放，请检查 Safari 自动播放设置，或重新共享。',true)}};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('screen').requestFullscreen)await $('screen').requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();else throw Error()}catch{tip('此浏览器不支持网页全屏，请尝试横屏观看。',true)}};
+async function applyRate(){
+ if(!videoSender?.track)return;
+ const p=videoSender.getParameters();if(!p.encodings?.length)return false;
+ p.encodings[0].maxBitrate=parseInt($('rate').value)*1e6;
+ try{await videoSender.setParameters(p);return true}catch{return false}
+}
+$('rate').onchange=async()=>{if(mediaActive)tip(await applyRate()?'已请求视频上限 '+$('rate').value+'，请以接收端数据为准。':'浏览器未接受码率设置。')};
+
+// A capture starts as a muted local preview. Only the explicit confirmation
+// below calls replaceTrack. Never fall back to desktop or microphone audio.
+let capture=null, selecting=false, stopping=false;
+const sourceButton=()=>$('source').value==='browser'?'选择标签页':'选择窗口';
+if(!guest&&navigator.mediaDevices?.getDisplayMedia)show('tryWindow');
+show('manual');
+$('source').onchange=()=>{
+ text('share',sourceButton());
+ if(!mediaActive&&!hostTest)tip($('source').value==='browser'?'选择播放影片的标签页并勾选标签页音频。':'选择夸克播放窗口并勾选应用音频。请先暂停夸克中其他声音。')
+};
+function captureControls(){
+ const preview=!!capture&&!mediaActive;
+ document.body.classList.toggle('previewing',preview);
+ show('previewTag',preview);show('monitor',!!capture);
+ show('cancelPreview',preview);show('sendNow',preview&&paired);
+ show('share',!preview);show('source',!preview&&!mediaActive);
+ $('test').disabled=!!capture||selecting||stopping;
+ $('manual').disabled=$('create').disabled=$('tryWindow').disabled=selecting||!!capture||stopping;
+ $('share').disabled=selecting||stopping;
+ $('source').disabled=selecting||stopping;
+ $('cancelPreview').disabled=!!capture?.attaching;
+ if(!mediaActive)text('share',sourceButton())
+}
+function releaseCapture(){
+ const c=capture;capture=null;stream=null;
+ if(!c)return;
+ clearInterval(c.timer);c.input?.disconnect();c.analyser?.disconnect();c.ctx.close().catch(()=>{});
+ c.s.getTracks().forEach(t=>{t.onended=null;t.stop()});
+ video.srcObject=null;show('monitor',false);show('previewTag',false);show('movie',false);
+ document.body.classList.remove('previewing')
+}
+async function stop(reason){
+ if(stopping)return;
+ stopping=true;
+ const wasLive=mediaActive,wasAttaching=capture?.attaching;
+ releaseCapture();
+ if(wasLive){send('video',false);display(false)}
+ if((wasLive||wasAttaching)&&!ended){
+  captureControls();
+  await Promise.allSettled([videoSender.replaceTrack(null),audioSender.replaceTrack(null)])
+ }
+ stopping=false;
+ if(ended)return;
+ captureControls();
+ if(reason)tip(reason,true);
+ else if(!wasLive)tip(paired?'预览已结束，没有发送。可重新选择来源。':'试播已结束。建房配对后，选择夸克窗口并确认放映。')
+}
+function monitorAudio(c){
+ const input=c.input=c.ctx.createMediaStreamSource(c.s);
+ const analyser=c.analyser=c.ctx.createAnalyser();analyser.fftSize=2048;input.connect(analyser);
+ const buf=new Float32Array(analyser.fftSize);
+ const start=now();let lastSound=-Infinity;
+ const read=()=>{
+  if(capture!==c)return;
+  if(c.audio.readyState==='ended'||c.track.readyState==='ended'){stop('采集已停止，请重新选择来源。');return}
+  analyser.getFloatTimeDomainData(buf);
+  let power=0;for(const x of buf)power+=x*x;
+  const db=10*Math.log10(power/buf.length+1e-12);
+  const live=!c.audio.muted&&c.ctx.state==='running'&&db>-68;
+  if(live){lastSound=now();c.heard=true}
+  const recent=now()-lastSound<1800, silent=!recent&&now()-Math.max(start,lastSound)>4500;
+  $('level').style.width=(live?Math.min(100,Math.max(2,(db+68)*100/68)):0)+'%';
+  const w=video.videoWidth,h=video.videoHeight;
+  const picture=w>0&&h>0&&video.readyState>=2&&!c.track.muted;
+  text('captureSize',picture?'本机 '+w+'×'+h:'等待画面');
+  const msg=recent?'已检测到声音':silent?'当前无声，请播放有声片段':'等待声音';
+  if($('sound').textContent!==msg)text('sound',msg);
+  $('sound').classList.toggle('warn',silent);
+  $('sendNow').disabled=!c.heard||!picture||!!c.attaching;
+  if(!mediaActive&&silent&&!c.heard&&!c.warned){
+   c.warned=true;tip('音轨存在但未检测到声音。请播放有对白的片段，检查夸克静音和 Chrome 应用音频权限。若仍无声，结束预览后重选，或试试网页版标签页。',true)
+  }
+  if(c.warned&&recent){c.warned=false;previewHint(c)}
+ };
+ c.timer=setInterval(read,100);read()
+}
+function previewHint(c){
+ const target=c.kind==='window'?'窗口画面及夸克应用的声音':'标签页的画面和声音';
+ tip(paired?'本机预览。请核对画面，确认有声且没有黑屏后，点「确认放映」发送'+target+'。':'仅本机试播，没有发送。请检查预览和音量条。正常后点「结束预览」再建房。')
+}
+async function selectCapture(kind){
+ if(guest||ended||selecting||stopping||capture||hostTest)return;
+ if(!navigator.mediaDevices?.getDisplayMedia)return tip('请用 Mac Chrome 独立窗口打开。',true);
+ selecting=true;captureControls();
+ const win=kind==='window';
+ let ctx,s;
+ try{
+  ctx=new AudioContext();ctx.resume().catch(()=>{});
+  s=await navigator.mediaDevices.getDisplayMedia({
+   video:{displaySurface:kind,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}},
+   audio:{suppressLocalAudioPlayback:false,echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+   windowAudio:win?'window':'exclude',systemAudio:'exclude',monitorTypeSurfaces:'exclude',selfBrowserSurface:'exclude',surfaceSwitching:'exclude'
+  });
+  if(ended){s.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});return}
+  const track=s.getVideoTracks()[0],audio=s.getAudioTracks()[0];
+  if(track?.getSettings().displaySurface!==kind)throw Error(win?'只允许应用窗口。请在「窗口」里选夸克播放窗口，不能选整个屏幕。':'请选择电影所在的 Chrome 标签页。');
+  if(!audio)throw Error(win?'没有收到应用音轨。重选夸克窗口，勾选「共享窗口音频」或「共享应用音频」。如果没有该选项，请查看下方排障说明。':'请勾选「共享标签页音频」后重试。');
+  const c=capture={s,ctx,track,audio,kind,heard:false};stream=s;
+  if('contentHint' in track)track.contentHint='motion';
+  track.onended=audio.onended=()=>{if(capture===c)stop('窗口或声音采集已结束。')};
+  video.muted=true;video.srcObject=s;show('movie');$('sendNow').disabled=true;
+  video.play().catch(()=>{if(capture===c)tip('预览未能播放，请结束预览后重选窗口。',true)});
+  previewHint(c);monitorAudio(c)
+ }catch(e){
+  if(capture)releaseCapture();
+  else{s?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{})}
+  if(!ended)tip(e.name==='NotAllowedError'?'选择已取消，或未获录屏权限。请检查 Mac 的「屏幕与系统音频录制」中 Chrome 的权限。':e.message,true)
+ }finally{selecting=false;if(!ended)captureControls()}
+}
+$('tryWindow').onclick=()=>{if(!pc&&!paired)return selectCapture('window')};
+$('cancelPreview').onclick=()=>stop();
+$('share').onclick=()=>{
+ if(!guest&&paired&&!ended&&!hostTest)return mediaActive?stop():selectCapture($('source').value)
+};
+$('sendNow').onclick=async()=>{
+ const c=capture;
+ if(!paired||guest||!c?.heard||ended||mediaActive||c.attaching||$('sendNow').disabled)return;
+ c.attaching=true;$('sendNow').disabled=true;captureControls();
+ try{
+  const statuses=await Promise.allSettled([videoSender.replaceTrack(c.track),audioSender.replaceTrack(c.audio)]);
+  if(statuses.some(r=>r.status==='rejected'))throw Error('无法发送音视频，请重试。');
+  const applied=await applyRate();if(capture!==c||ended)return;
+  c.attaching=false;display(true);captureControls();send('video',true);
+  if(!applied)tip('当前浏览器未接受码率上限，请查看实际接收数据。',true)
+ }catch(e){if(capture===c)await stop(e.message)}
+};
+
+// Manual signaling: opaque copy/paste packets. These contain network information,
+// not secrets that should be posted publicly. The two peers check the transcript.
+function connectionReason(){
+ const ice=pc?.iceConnectionState;
+ const why=ice==='failed'?'没有可用的网络路径':ice==='connected'||ice==='completed'?'网络已连通，但加密传输未就绪':'浏览器未完成直连';
+ const next=lanOnly?'请检查是否使用访客 Wi-Fi、是否允许设备互访，或改用异地模式。':'请检查 UDP 和网络设置。同一 Wi-Fi 可以试试局域网模式。';
+ return why+'（ICE '+(ice||'未知')+'）。'+next+'当前没有 TURN 中转。'
+}
+async function enableCache(){
+ if(location.protocol==='file:'){text('cacheNote','本机文件 · 不依赖托管网址');return}if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
+ text('cacheNote','正在保存离线网页…');
+ try{
+  const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  await Promise.race([navigator.serviceWorker.ready,wait(18000).then(()=>{throw Error()})]);
+  if(!reg.active||!await caches.match(new URL('./',base).href))throw Error();
+  text('cacheNote','离线网页已就绪 · 可用手动配对')
+ }catch{ text('cacheNote','离线缓存未就绪。保留本页，仍可手动配对。') }
+}
+enableCache();
+let manualOffer,manualSession,manualLock=false;
+async function packetFor(s,session){
+ const data=encode(JSON.stringify([session,lanOnly,s.type,s.sdp]));
+ const zip=typeof CompressionStream==='function';
+ const bytes=zip?new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()):data;
+ if(bytes.length>60000)throw Error('配对数据太长，请重新配对。');
+ return (zip?'TY1Z-':'TY1B-')+btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_')
+}
+async function parsePacket(type){
+ const raw=$('incoming').value.replace(/\s/g,'').split('#').pop();
+ if(raw.length>82000||!/^TY1[ZB]-[a-zA-Z0-9_=-]+$/.test(raw))throw Error('请粘贴完整的同映'+(type==='offer'?'邀请':'回复')+'文本。');
+ let info;
+ try{
+  let bytes=decode(raw.slice(5).replaceAll('-','+').replaceAll('_','/'));
+  if(raw[3]==='Z'){
+   if(typeof DecompressionStream!=='function')throw Error();
+   const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+   const dst=new Uint8Array(65536);let n=0;
+   for(;;){const part=await reader.read();if(part.done)break;
+    if(n+part.value.length>dst.length){await reader.cancel();throw Error()}
+    dst.set(part.value,n);n+=part.value.length
+   }
+   bytes=dst.slice(0,n)
+  }
+  info=JSON.parse(new TextDecoder().decode(bytes));
+  if(!Array.isArray(info)||info.length!==4||!/^[0-9a-f]{32}$/.test(info[0])||typeof info[1]!=='boolean'||typeof info[3]!=='string'||!info[3].includes('a=candidate:'))throw Error()
+ }catch{throw Error('配对文本不完整或浏览器版本过旧。请复制全文，用新版 Chrome 或 Safari 打开。')}
+ const [session,lan,role,sdp]=info;
+ if(role!==type)throw Error(type==='offer'?'请粘贴 Mac 发来的邀请。':'这里需要 iPad 生成的回复，不能重复粘贴邀请。');
+ if(type==='answer'&&(session!==manualSession||lan!==lanOnly))throw Error('这份回复属于另一场配对，请重新复制本次回复。');
+ return {session,lan,desc:{type,sdp}}
+}
+function outputPacket(value,reply){
+ show('outputBox');$('packet').value=value;show('linkCopy', !reply&&location.protocol==='https:');
+ text('packetLabel',reply?'回复文本 · 发回 Mac':'邀请文本 · 发给 iPad');
+ text('copyPacket',reply?'复制回复':'复制邀请')
+}
+$('copyPacket').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('packet').value);text('copyPacket','已复制')}
+ catch{$('packet').select();text('manualError','请长按已选中的文本复制全文。')}
+};
+async function manualPair(step){
+ if(ended||manualLock||!manualMode||opened)return;
+ manualLock=true;text('manualError','');
+ const buttons=['startOffer','readOffer','pasteAnswer','linkMode'];
+ for(const id of buttons)$(id).disabled=true;
+ try{
+  if(!window.isSecureContext||!window.RTCPeerConnection)throw Error('请用 Chrome 或 Safari 打开安全网页。');
+  let incoming;
+  if(step!=='host')incoming=await parsePacket(step==='viewer'?'offer':'answer');
+  if(step!=='finish'){
+   guest=step==='viewer';
+   lanOnly=guest?incoming.lan:$('linkMode').value==='lan';
+   manualSession=guest?incoming.session:hex(random(16));
+   text('status','正在收集连接信息');startRTC();
+   show('roles',false);show('inputBox',false);$('incoming').value='';
+   text('manualHelp',lanOnly?'同一 Wi-Fi 模式，无需外部地址发现服务。':'正在获取可用地址，最多等待 12 秒。');
+   if(!guest){
+    manualOffer=await localDescription(await pc.createOffer());
+    if(ended)return;
+    outputPacket(await packetFor(manualOffer,manualSession),false);
+    show('inputBox');show('readOffer',false);show('pasteAnswer');
+    text('manualTitle','等待 iPad 回复');text('status','邀请已生成');
+    text('inLabel','在此粘贴 iPad 的回复');text('manualHelp','发出邀请后，把 iPad 的回复粘贴到下方。10 分钟有效。');
+    closeTimer=setTimeout(()=>fail('邀请超时，请重新生成。'),600000);return
+   }
+   manualOffer=incoming.desc;
+   await pc.setRemoteDescription(manualOffer)
+  }
+  let answer;
+  if(guest){
+   answer=await localDescription(await pc.createAnswer());
+   if(ended)return;
+   outputPacket(await packetFor(answer,manualSession),true);
+   text('manualTitle','把回复发回 Mac');text('manualHelp','请尽快复制回复并发给房主，返回本页等待连接。')
+  }else{
+   answer=incoming.desc;await pc.setRemoteDescription(answer);
+   show('inputBox',false);show('outputBox',false);text('manualTitle','正在直连');text('manualHelp','请保持两边页面可见。')
+  }
+  if(ended)return;
+  clearTimeout(closeTimer);closeTimer=setTimeout(()=>fail(connectionReason()),90000);
+  text('status','等待直连');await setCode(manualOffer,answer)
+ }catch(e){
+  if(ended)return;
+  if(pc&&(step!=='finish'||e.name!=='Error'))fail(e.message||'配对失败，请重新生成邀请。');
+  else text('manualError',e.message)
+ }finally{manualLock=false;for(const id of buttons)$(id).disabled=false}
+}
+$('startOffer').onclick=()=>manualPair('host');
+$('readOffer').onclick=()=>manualPair('viewer');
+$('pasteAnswer').onclick=()=>manualPair('finish');
+
+$('create').onclick=()=>{
+ choosingHost=true;$('manual').onclick();
+ show('inputBox',false);
+ text('manualTitle','Mac 发起放映');
+ text('manualHelp','选择你们当前的网络环境，再生成一次性邀请。');
+};
+$('manual').onclick=()=>{
+ if(ended||pc||capture||selecting)return;
+ manualMode=true;scene('manualBox');show('leave');text('title','两端交换配对文本');text('status','手动配对');
+ text('tip','配对文本含临时网络信息，仅发给可信任的人。两端都要保留本页。');
+ if(!choosingHost){
+   show('roles',false);text('manualTitle','iPad 加入放映');text('manualHelp','请确认邀请来自你信任的人。生成回复后，复制给 Mac 即可。');
+ }
+};
+let choosingHost=false;
+
+$('linkCopy').onclick=async()=>{
+ const url=base+'#'+$('packet').value;
+ try{await navigator.clipboard.writeText(url);text('linkCopy','邀请链接已复制')}
+ catch{text('manualError','复制链接失败，请改用「复制邀请」发送配对文本。')}
+};
+if(/^TY1[ZB]-/.test(fragment)){
+ $('manual').onclick();$('incoming').value=fragment;
+ try{history.replaceState(null,'',base)}catch{}
+}
+</script></body></html>
