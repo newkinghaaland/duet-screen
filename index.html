@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d1019"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'sha256-GTLWUTNSf5aHIVFTuRrQBx7jL0JwXMBlNTHNUVi4/fg='; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>同映 · 直连版</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d1019"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'sha256-mautNp/J3I+OhLV89cUlDiQPioh12PG0mTWIWmp+2r4='; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>同映 · 直连版</title>
 <style>
 :root{color-scheme:dark;--muted:#a7b2c6;--accent:#b3ecdd;--line:#2b3344}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% 15%,#1c2338,transparent 60%),#0d1019;color:#f6f8ff;font:16px/1.6 system-ui,"PingFang SC",sans-serif;min-height:100vh}
@@ -27,10 +27,31 @@ body.watching .layout{display:block}body.watching aside{display:none}body.watchi
 #manualBox textarea{resize:vertical;display:block;margin-top:8px;font-size:16px;word-break:break-all;line-height:1.3}
 #manualBox p{font-size:15px;margin:8px 0 12px}#manualBox label{margin-top:12px;display:block;font-size:14px;color:var(--accent)}
 #manualError{color:#ffbd98}#manualError:empty{display:none}
+#encLimit{font-size:14px;color:var(--accent);padding:3px 12px;border-radius:16px;background:#b3ecdd0d;border:1px solid #b3ecdd40}
+#encLimit.warn{color:#ffcb9e;background:#ffcb9e0d;border-color:#ffcb9e40}
+#encoder .encFlow{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+#encoder b{overflow-wrap:anywhere}
+#encoder .encRates{padding-top:16px;border-top:1px solid var(--line)}
+#encMeta{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;color:var(--muted);overflow-wrap:anywhere;margin-top:14px}
+#encAdvice{font-size:15px;color:#dcf6ef;background:#101724;border-radius:10px;padding:11px 14px;margin:14px 0 10px}
+#encoder details p{margin:8px 0}
+@media(max-width:900px){#encoder .encFlow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){#encoder .encFlow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#extraRow{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.55;margin:14px 0 2px;color:var(--muted)}
+#extraRow input{flex:none;width:17px;height:17px;accent-color:var(--accent);margin:3px 0}
+#extraRow b{display:block;color:#e0f7f2;font-weight:550}
+#netRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0}
+#netRows strong{display:block;font-size:16px;font-weight:550;margin-top:5px;overflow-wrap:anywhere}
+#netStage,#netTip{font-size:15px;margin:8px 0;overflow-wrap:anywhere}
+#netStage{color:var(--muted)}
+#netTip{padding:12px 14px;background:#101724;color:var(--accent);border-radius:10px}
+#copyNet{padding:6px 12px;font-size:14px}
+#netPanel{scroll-margin-top:14px}
+@media(max-width:720px){#netRows{grid-template-columns:1fr;gap:9px}#netRows strong{margin-top:0}}
 </style></head><body><main>
 <header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#b3ecdd" stroke-width="3.3"><rect x="3" y="7" width="25" height="22" rx="6"/><rect x="12" y="12" width="25" height="22" rx="6" fill="#141b28"/><path d="M22 18L29 23L22 28Z" stroke-width="1" fill="#b3ecdd"/></svg>同映<span>DUET</span></div><div class="row"><span id="status">尚未连接</span><button hidden id="leave">退出</button></div></header>
 <div class="layout"><section><div id="screen"><canvas id="sky" width="1600" height="900"></canvas><div id="caption"><small>私人放映厅</small><h1 id="title">两个人，一场电影。</h1></div><video hidden id="movie" autoplay playsinline muted></video><span hidden id="previewTag">本机预览 · 未发送</span><button hidden id="play" class="primary">轻点播放并开声</button></div>
-<div id="controls" class="row" hidden><button id="test">测速 30 秒</button><select id="source" aria-label="选择共享来源"><option value="window">夸克客户端窗口</option><option value="browser">Chrome 标签页</option></select><select id="rate" aria-label="视频码率上限"><option>6 Mbps</option><option selected>10 Mbps</option><option>14 Mbps</option></select><button id="share" class="primary">选择窗口</button><button hidden id="full">全屏</button></div>
+<div id="controls" class="row" hidden><button id="test">测速 30 秒</button><button hidden id="diagnose" aria-controls="encoder">编码器诊断</button><select id="source" aria-label="选择共享来源"><option value="window">夸克客户端窗口</option><option value="browser">Chrome 标签页</option></select><select id="rate" aria-label="视频码率上限"><option>6 Mbps</option><option selected>10 Mbps</option><option>14 Mbps</option></select><button id="share" class="primary">选择窗口</button><button hidden id="full">全屏</button></div>
 <div id="monitor" hidden><small id="captureSize">本机采集</small><div id="signal" aria-hidden="true"><div id="level"></div></div><span id="sound" role="status">检测声音中</span><button id="cancelPreview">结束预览</button><button class="primary" id="sendNow" disabled>确认放映</button></div>
 <p id="tip" role="status" aria-live="polite">免登录 · 双方直连 · 影片不经过网页服务器</p></section>
 <aside id="panel">
@@ -45,10 +66,42 @@ body.watching .layout{display:block}body.watching aside{display:none}body.watchi
 <p id="manualError" role="alert"></p></div>
 <div id="verify" hidden><h2>核对两边的配对码</h2><div id="code"></div><p id="check">请通过聊天或电话确认对方看到相同的数字，再允许共享。</p><button id="ok" class="primary">一致，确认配对</button></div>
 <div id="ready" hidden><h2 id="readyTitle">直连已建立</h2><p id="desc">测速会向对方发送约 45 MB 数据。请保持两端页面打开。</p><progress hidden id="progress" max="30" value="0"></progress><small id="sub">仅两人 · 未配置 TURN 中转</small></div>
-</aside></div>
-<section class="panel"><div class="bar"><h2>接收质量</h2><span id="hint">目标 10 Mbps · 等待配对</span></div>
-<div class="stats"><div><small id="label">实收速率 · Mbps</small><b id="speed">—</b></div><div><small>往返延迟 · ms</small><b id="ping">—</b></div><div><small id="lossLabel">丢包率 · %</small><b id="loss">—</b></div><div><small>接收分辨率</small><b id="size">—</b></div><div><small>帧率 · fps</small><b id="fps">—</b></div></div>
+<label id="extraRow"><input type="checkbox" id="extraStun" autocomplete="off"><span><b>异地备用 STUN · UDP 443</b>可选。本机额外向 Nextcloud 查询公网地址，对方服务器可见本机出口 IP，不转发影片。同一 Wi-Fi 模式不启用。</span></label></aside></div>
+<section class="panel" id="netPanel" hidden aria-labelledby="netTitle">
+<div class="bar"><h2 id="netTitle">直连诊断</h2><button id="copyNet">复制诊断摘要</button></div>
+<div id="netRows">
+<div><small>Mac · 邀请</small><strong id="netMac">等待邀请</strong></div>
+<div><small>iPad · 回复</small><strong id="netPad">等待回复</strong></div>
+<div><small>连通性检查</small><strong id="netProbe">等待检查</strong></div>
+</div>
+<p id="netStage"></p><p id="netTip"></p>
+<small>仅统计配对文本中可见的 UDP 地址类别。未显示公网地址不代表设备没有 IPv6。摘要不含 IP、端口、配对码或链接。</small>
+</section>
+<section class="panel"><div class="bar"><h2>接收质量</h2><span id="hint">参考线 10 Mbps · 等待配对</span></div>
+<div class="stats"><div><small id="label">实收速率 · Mbps</small><b id="speed">—</b></div><div><small>往返延迟 · ms</small><b id="ping">—</b></div><div><small id="lossLabel">丢包率 · %</small><b id="loss">—</b></div><div><small>接收分辨率</small><b id="size">—</b></div><div><small>解码帧率 · fps</small><b id="fps">—</b></div></div>
 <canvas id="plot" aria-label="最近 30 秒接收速率，虚线为 10 Mbps"></canvas><p id="summary"></p></section>
+<section class="panel" id="encoder" hidden aria-labelledby="encTitle">
+<div class="bar"><h2 id="encTitle">编码器诊断</h2><span id="encLimit">正在采样</span></div>
+<div class="stats encFlow">
+<div><small>画面采集 · fps</small><b id="encSource">—</b></div>
+<div><small>编码 · fps</small><b id="encFrames">—</b></div>
+<div><small>发送 · fps</small><b id="encSent">—</b></div>
+<div><small>对端解码 · fps</small><b id="encRemote">—</b></div>
+<div><small>编码耗时 · ms/帧</small><b id="encTime">—</b></div>
+</div>
+<div class="stats encFlow encRates">
+<div><small>视频编码</small><b id="encCodec">—</b></div>
+<div><small>发送上限 · Mbps</small><b id="encMax">—</b></div>
+<div><small>编码目标 · Mbps</small><b id="encTarget">—</b></div>
+<div><small>实发视频 · Mbps</small><b id="encRate">—</b></div>
+<div><small>可用上行估计 · Mbps</small><b id="encUp">—</b></div>
+</div>
+<div id="encMeta"><span id="encName"></span><span id="encSize"></span></div>
+<p id="encAdvice"></p>
+<details><summary>如何判断帧率受限的环节？</summary>
+<p>看连续运动的画面，观察 10 秒以上。网页请求最高 30 fps，采集值反映浏览器收到的画面，无法据此读取片源帧率。各环节采样时间略有差异，短时相差一两帧很常见。</p>
+<p>限制原因来自发送端浏览器。上限取自发送参数，编码目标会动态调整，实发按视频负载字节计算，含重传。可用上行是浏览器对当前连接的估计。对端解码取自接收端回报。缺少数据时显示「—」。编码器名称和能效标记仅在本机显示，无法据此确认是否使用硬件编码。</p>
+</details></section>
 <footer><details><summary>直连原理、隐私与排障</summary><p>直连版通过你们选择的聊天工具交换配对文本，包含临时网络地址，请私下传递并核对六位数。手动同一 Wi-Fi 模式不使用 STUN，异地模式尝试通过 Cloudflare 和 Google 的 STUN 服务器发现网络地址。离线缓存仅保存网页，不含房间信息。清除缓存或浏览器回收存储后需重新加载。</p><p>只在 Safari 或 Chrome 的独立窗口打开。连接失败时请重新配对，检查网络是否允许 UDP。浏览器有时会隐藏 IP 版本。没有 TURN 兜底，无需开放端口或关防火墙。</p><p>Mac 用 Chrome 选择夸克的独立播放窗口，并启用窗口音频。Chrome 可能会采集整个夸克应用的声音，请先暂停夸克其他播放。画面只选播放器窗口，不要选整个屏幕。先在预览区核对画面及音量；配对后点「确认放映」才会向对方发送。若没有声音选项，检查系统设置里的「隐私与安全性 → 屏幕与系统音频录制」和 Chrome 权限。也可改用 Chrome 标签页播放夸克网页版，并勾选标签页音频。换片或浏览文件前先停止共享。若片源限制录屏导致黑屏，请停止共享。iPad 应保持前台。页面刷新或退出后需重新配对。</p><p>测速按约 12 Mbps 发送，统计接收数据量和未收到的消息比例。实播则统计接收端视频流，不含音频。网络和浏览器可能降码率，视频上限不保证实际速率。</p></details></footer>
 </main><script>'use strict';
 const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v, show=(id,on=true)=>$(id).hidden=!on;
@@ -106,27 +159,138 @@ let pc,ctrl,bulk,audioSender,videoSender,stream,deadline,ended=false,paired=fals
 let interval,linkTimer,closeTimer,disconnectTimer,checkTimer,hostTest,rxTest,mediaActive=false,rxStream=new MediaStream();
 function send(type,value){if(ctrl?.readyState==='open')ctrl.send(JSON.stringify({type,value}))}
 function cleanup(){
- if(ended)return;ended=true;try{send('bye')}catch{}clearInterval(interval);clearInterval(linkTimer);clearTimeout(closeTimer);clearTimeout(checkTimer);clearTimeout(disconnectTimer);
+ if(ended)return;ended=true;clearInterval(netTimer);try{send('bye')}catch{}clearInterval(interval);clearInterval(linkTimer);clearTimeout(closeTimer);clearTimeout(checkTimer);clearTimeout(disconnectTimer);
  clearInterval(hostTest?.timer);clearInterval(rxTest?.timer);
  
- releaseCapture();pc?.close();video.srcObject=null
+ resetEncoder(false);releaseCapture();pc?.close();video.srcObject=null
 }
 function exit(){cleanup();if(location.hash)history.replaceState(null,'',base);location.reload()}
 $('leave').onclick=exit;
 addEventListener('pagehide',cleanup);
 addEventListener('pageshow',e=>{if(e.persisted)location.replace(base)});
 function fail(message){
- if(ended)return;cleanup();document.body.classList.remove('watching');scene('start');show('controls',false);show('tryWindow',false);show('manual',false);show('movie',false);show('play',false);
+ if(ended)return;
+ drawPath(true);cleanup();document.body.classList.remove('watching');scene('start');show('controls',false);show('tryWindow',false);show('manual',false);show('movie',false);show('play',false);
  text('status','已断开');text('title','放映已结束');text('heading','重新连接');text('intro',message);text('create','返回首页');$('create').disabled=false;$('create').onclick=exit;tip('每次连接都需要新的邀请和回复。',true)
 }
+// Summarise the exact exchanged SDP, never print addresses, candidates or ICE credentials.
+function udpProfile(sdp){
+ const kinds=new Set();
+ for(const line of sdp.split(/\r?\n/)){
+  if(!line.startsWith('a=candidate:'))continue;
+  const a=line.trim().split(/\s+/),ip=a[4]?.toLowerCase();
+  if(a[2]?.toLowerCase()!=='udp'||a[6]!=='typ'||!ip)continue;
+  if(a[7]==='relay'){kinds.add('relay');continue}
+  if(ip.endsWith('.local'))kinds.add('mdns');
+  else if(ip.includes(':')){
+   if(/^[23][0-9a-f]{3}:/.test(ip)&&!/^2001:0?db8:/.test(ip))kinds.add('v6');
+   else kinds.add('local')
+  }else if(/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){
+   const [x,y,z]=ip.split('.').map(Number);
+   if(x===0||x===10||x===127||x>=224||x===100&&y>=64&&y<=127||x===169&&y===254||
+     x===172&&y>=16&&y<=31||x===192&&(y===168||y===0&&(z===0||z===2))||
+     x===198&&(y===18||y===19||y===51&&z===100)||x===203&&y===0&&z===113)kinds.add('local');
+   else kinds.add('v4')
+  }else kinds.add('unknown');
+  if(a[7]==='srflx')kinds.add('mapped')
+ }
+ const tags={v6:'公网 IPv6',v4:'公网 IPv4',mapped:'STUN 映射',local:'非公网地址',mdns:'mDNS',unknown:'未识别地址',relay:'中继'};
+ return {external:kinds.has('v6')||kinds.has('v4')||kinds.has('relay'),
+  label:Object.keys(tags).filter(k=>kinds.has(k)).map(k=>tags[k]).join(' · ')||'未见 UDP 候选'}
+}
+let netTimer,netSummary='',extraStun=false,netLive=false,netMac,netPad;
+const pathInfo={everIce:false,errors:new Set(),trace:[],requests:0,responses:0,succeeded:false,checks:false,cut:false};
+function rememberPacket(d){
+ if(!d?.sdp)return;
+ if(d.type==='offer')netMac=udpProfile(d.sdp);
+ if(d.type==='answer')netPad=udpProfile(d.sdp);
+ drawPath()
+}
+function pathHint(done){
+ if(opened)return done?'曾经建立了数据通道。请保持两端前台，换网后需要重新配对。':'数据通道已就绪。';
+ if(pathInfo.everIce||pathInfo.succeeded||pathInfo.responses>0)return '至少一条网络路径曾有响应。若未出现配对码，请让两端保持前台并重新配对。';
+ if(lanOnly)return '当前选择同一 Wi-Fi。异地使用请返回首页，选「异地」并生成新邀请。';
+ if(!netMac&&!netPad)return '正在收集网络地址。';
+ if(!netMac?.external&&netMac&&!netPad)return '邀请里暂未看到公网 UDP 地址。可以继续交换回复。若失败，试用备用 STUN 或换网络重试。';
+ if(!netMac||!netPad)return '请尽快交换配对文本，并保持两个浏览器在前台。';
+ if(!netMac.external&&!netPad.external)return '双方都没有提供可见的公网 UDP 地址。可尝试备用 STUN，或只切换一端到手机热点，再生成新邀请。';
+ if(!netMac.external||!netPad.external)return (netMac.external?'iPad':'Mac')+' 未提供可见的公网 UDP 地址。优先给这端换网络，再重新配对。';
+ if(done&&pathInfo.requests>0&&pathInfo.responses===0)return '本机发出的探测没有收到响应。可让 iPad 换手机热点，用新邀请再试。若仍不通，再单独更换 Mac 的网络。';
+ if(!done)return '两端都提供了公网候选。正在检查能否互通，请保持页面在前台。';
+ return '两端都提供了公网候选，但没有确认可用的直连路径。先让 iPad 换手机热点再配对。若多种网络都失败，可考虑 TURN 中转。'
+}
+function drawPath(done=false){
+ if(!netLive||ended)return;
+ const ice=pc.iceConnectionState||'new';
+ if(ice==='connected'||ice==='completed')pathInfo.everIce=true;
+ if(pathInfo.trace.at(-1)!==ice){pathInfo.trace.push(ice);if(pathInfo.trace.length>8)pathInfo.trace.shift()}
+ const host=netMac?.label||'尚未收到',pad=netPad?.label||'尚未收到';
+ const stage=opened?'数据通道曾打开':pathInfo.everIce?'ICE 曾连通，数据通道未全部就绪':netMac&&netPad?'已交换配对信息，尚未建立数据通道':'等待配对信息';
+ const probes=pathInfo.checks?'发出 '+pathInfo.requests+' · 收到响应 '+pathInfo.responses:pathInfo.succeeded?'路径有响应':'暂无探测统计';
+ const head=(guest?'iPad':'Mac')+' · '+(lanOnly?'局域网':extraStun?'异地 + 备用 STUN':'异地')+' · '+stage;
+ const status='ICE '+pathInfo.trace.join(' → ')+' · 连接 '+(pc.connectionState||'未知')+
+  (pathInfo.cut?' · 地址收集未完成':'')+(pathInfo.errors.size?' · 本机 STUN 报错 '+Array.from(pathInfo.errors).join('/'):'');
+ const hint=pathHint(done);
+ text('netMac',host);text('netPad',pad);text('netProbe',probes);text('netStage',head+'。'+status);
+ text('netTip',hint);show('netPanel',!opened||done);
+ netSummary=['同映 · 直连诊断 1',head,'Mac 邀请 · '+host,'iPad 回复 · '+pad,status,probes,hint].join('\n')
+}
+$('copyNet').onclick=async()=>{
+ try{await navigator.clipboard.writeText(netSummary);text('copyNet','已复制诊断摘要');setTimeout(()=>text('copyNet','复制诊断摘要'),2200)}
+ catch{text('copyNet','请截图下方诊断区域')}
+};
+async function pollPath(){
+ if(ended||opened||!netLive)return;
+ try{
+  const stats=await pc.getStats();
+  if(ended||opened)return;
+  let requests=0,responses=0;
+  stats.forEach(x=>{
+   if(x.type!=='candidate-pair')return;
+   if(x.state==='succeeded')pathInfo.succeeded=true;
+   if(Number.isFinite(x.requestsSent)&&Number.isFinite(x.responsesReceived)){
+    pathInfo.checks=true;requests+=x.requestsSent;responses+=x.responsesReceived
+   }
+  });
+  pathInfo.requests=Math.max(pathInfo.requests,requests);
+  pathInfo.responses=Math.max(pathInfo.responses,responses)
+ }catch{}
+ drawPath()
+}
+function observePath(){
+ netLive=true;show('extraRow',false);
+ pc.onicecandidateerror=e=>{
+  if(!ended&&Number.isInteger(e.errorCode)&&e.errorCode>=300&&e.errorCode<=701){
+   pathInfo.errors.add(e.errorCode);drawPath()
+  }
+ };
+ pc.oniceconnectionstatechange=()=>drawPath();
+ drawPath()
+}
+function connectionReason(){
+ if(opened)return '直连建立后中断。请查看下方「直连诊断」，换网后重新配对。';
+ if(pathInfo.everIce||pathInfo.succeeded||pathInfo.responses>0)return '网络路径曾有响应，但数据通道未全部建立。请查看下方「直连诊断」。';
+ return '暂时无法建立直连。请查看下方「直连诊断」。当前未使用 TURN 中转。'
+}
+
 async function localDescription(desc){
  await pc.setLocalDescription(desc);
- for(let i=0;i<(manualMode?120:60)&&pc.iceGatheringState!=='complete'&&!ended;i++)await wait(100);
+ const limit=lanOnly?120:160;
+ for(let i=0;i<limit&&pc.iceGatheringState!=='complete'&&!ended;i++){
+  await wait(100);
+  if(i>=119&&i%10===9&&udpProfile(pc.localDescription?.sdp||'').external)break
+ }
+ if(ended)throw Error('配对已结束。');
+ pathInfo.cut=pc.iceGatheringState!=='complete';
+ rememberPacket(pc.localDescription.toJSON());
  if(!pc.localDescription.sdp.includes('a=candidate:'))throw Error('浏览器未提供可用网络地址，请在独立浏览器中检查 WebRTC 设置。');
  return pc.localDescription.toJSON()
 }
 function startRTC(){
- pc=new RTCPeerConnection({iceServers:lanOnly?[]:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}]});
+ extraStun=!lanOnly&&!!$('extraStun').checked;
+ const iceServers=lanOnly?[]:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}];
+ if(extraStun)iceServers.push({urls:'stun:stun.nextcloud.com:443'});
+ pc=new RTCPeerConnection({iceServers});observePath();
  if(!guest){
  videoSender=pc.addTransceiver('video',{direction:'sendonly'}).sender;
  audioSender=pc.addTransceiver('audio',{direction:'sendonly'}).sender
@@ -140,19 +304,29 @@ function startRTC(){
  ctrl.onclose=()=>fail('另一端已退出，或连接已关闭。');
  pc.onconnectionstatechange=()=>{
  if(ended)return;
+ drawPath();
  if(pc.connectionState==='failed')return fail(connectionReason());
- if(pc.connectionState==='disconnected'){text('status','正在恢复连接');clearTimeout(disconnectTimer);disconnectTimer=setTimeout(()=>fail('网络连接中断。'),15000)}
- if(pc.connectionState==='connected'){clearTimeout(disconnectTimer);if(paired)text('status','P2P 已直连')}
+ if(pc.connectionState==='disconnected'){
+  text('status',opened?'正在恢复连接':'正在尝试直连');
+  // A transient state during initial checks should not shorten the pairing timer.
+  if(opened){
+   clearTimeout(disconnectTimer);
+   disconnectTimer=setTimeout(()=>{if(!ended&&pc.connectionState==='disconnected')fail(connectionReason())},25000)
+  }
+ }
+ if(pc.connectionState==='connected'){clearTimeout(disconnectTimer);if(paired)text('status','P2P 已直连');else if(opened)text('status','待核对')}
  }
 }
 let codeReady=false;
 async function setCode(offer,answer){
+ rememberPacket(offer);rememberPacket(answer);
+ if(!ended&&!opened){netTimer=setInterval(pollPath,1200);pollPath()}
  const digest=await crypto.subtle.digest('SHA-256',encode(offer.sdp+'|'+answer.sdp));
  text('code',String(new DataView(digest).getUint32(0)%1000000).padStart(6,'0'));codeReady=true;connect()
 }
 function connect(){
  if(ended||opened||!codeReady||ctrl.readyState!=='open'||bulk.readyState!=='open')return;
- opened=true;clearTimeout(closeTimer);clearInterval(linkTimer);scene('verify');text('title','两端已直连');text('readyTitle','直连已建立');text('desc','测速会向对方发送约 45 MB 数据。请保持两端页面打开。');text('status','待核对');
+ opened=true;clearInterval(netTimer);drawPath();clearTimeout(closeTimer);clearInterval(linkTimer);scene('verify');text('title','两端已直连');text('readyTitle','直连已建立');text('desc','测速会向对方发送约 45 MB 数据。请保持两端页面打开。');text('status','待核对');
  tip('核对配对码后，双方都点击确认。不一致请立即退出。');
  
  checkTimer=setTimeout(()=>{if(!paired)fail('配对确认超时。')},180000)
@@ -173,18 +347,82 @@ function reset(next){
  text('label',next==='video'?'实收视频 · Mbps':'实收速率 · Mbps');
  text('lossLabel',next==='video'?'视频丢包 · %':'未收消息 · %')
 }
+// Only the host renders outbound statistics. Reuse the existing getStats poll
+// and receiver feedback. No new messages, storage or access to media pixels.
+let encSample,encFeedback,encSession=0;
+$('diagnose').onclick=()=>$('encoder').scrollIntoView({block:'center'});
+const encFmt=(x,digits=0)=>Number.isFinite(x)&&x>=0?x.toFixed(digits):'—';
+function resetEncoder(live){
+ encSession++;encSample=null;encFeedback=null;show('encoder',live);show('diagnose',live);
+ if(!live)return;
+ for(const id of ['Source','Frames','Sent','Remote','Time','Codec','Max','Target','Rate','Up'])text('enc'+id,'—');
+ text('encName','');text('encSize','');text('encLimit','正在采样');
+ $('encLimit').classList.remove('warn');
+ text('encAdvice','等待浏览器报告发送数据，通常需要两秒。')
+}
+function encoderStats(stats,pair){
+ let out;const sources=[];
+ stats.forEach(x=>{
+  if(x.type==='media-source'&&x.kind==='video')sources.push(x);
+  if(x.type!=='outbound-rtp'||(x.kind||x.mediaType)!=='video'||x.isRemote||x.active===false)return;
+  if(/\/(rtx|red|ulpfec|flexfec.*)$/i.test(stats.get(x.codecId)?.mimeType||''))return;
+  if(!out||(x.bytesSent||0)>(out.bytesSent||0))out=x
+ });
+ if(!out){resetEncoder(true);text('encLimit','尚无发送统计');return}
+ const src=stats.get(out.mediaSourceId)??(sources.length===1?sources[0]:null),old=encSample;
+ encSample={out,src};
+ const prev=old?.out;
+ const same=prev&&out.id===prev.id&&prev.ssrc===out.ssrc&&prev.codecId===out.codecId;
+ const dt=same?(out.timestamp-prev.timestamp)/1000:NaN;
+ function delta(x,p,k){
+  return Number.isFinite(x?.[k])&&Number.isFinite(p?.[k])&&x[k]>=p[k]?x[k]-p[k]:NaN
+ }
+ const rate=k=>dt>0?delta(out,prev,k)/dt:NaN;
+ const srcDt=same&&src&&old.src&&src.id===old.src.id?(src.timestamp-old.src.timestamp)/1000:NaN;
+ const input=src?.framesPerSecond??(srcDt>0?delta(src,old.src,'frames')/srcDt:NaN);
+ const encoded=Number.isFinite(rate('framesEncoded'))?rate('framesEncoded'):out.framesPerSecond;
+ const sent=rate('framesSent'),frames=dt>0?delta(out,prev,'framesEncoded'):NaN;
+ const ms=frames>0?delta(out,prev,'totalEncodeTime')*1000/frames:NaN;
+ const remote=encFeedback&&now()-encFeedback.at<3500?encFeedback.fps:NaN;
+ const codec=stats.get(out.codecId)?.mimeType?.replace(/^video\//i,'')||'—';
+ let max;
+ try{max=videoSender.getParameters().encodings?.[0]?.maxBitrate}catch{}
+ text('encSource',encFmt(input));text('encFrames',encFmt(encoded));text('encSent',encFmt(sent));
+ text('encRemote',encFmt(remote));text('encTime',encFmt(ms,1));text('encCodec',codec);
+ text('encMax',encFmt(max/1e6,1));text('encTarget',encFmt(out.targetBitrate/1e6,2));
+ text('encRate',encFmt(rate('bytesSent')*8/1e6,2));text('encUp',encFmt(pair?.availableOutgoingBitrate/1e6,2));
+ const power=out.powerEfficientEncoder;
+ text('encName','编码器 '+(out.encoderImplementation||'未披露')+(typeof power==='boolean'?' · 能效标记 '+(power?'是':'否'):''));
+ text('encSize',out.frameWidth&&out.frameHeight?'编码分辨率 '+out.frameWidth+'×'+out.frameHeight:'');
+ const reason=out.qualityLimitationReason;
+ const labels={cpu:'处理能力受限',bandwidth:'带宽受限',other:'其他限制',none:'未报告限制'};
+ text('encLimit',labels[reason]||'限制原因未披露');
+ $('encLimit').classList.toggle('warn',['cpu','bandwidth','other'].includes(reason));
+ let msg='请在连续运动的画面下观察几秒，留意各段帧率是否持续拉开。';
+ if(reason==='bandwidth')msg='浏览器报告带宽受限。先暂停其他上传，观察丢包和实收码率，必要时降低发送上限。';
+ else if(reason==='cpu')msg='浏览器报告处理能力受限。先关闭高负载应用，或缩小共享窗口，再观察编码帧率。';
+ else if(reason==='other')msg='浏览器报告了其他限制，无法进一步区分原因。';
+ else if(input>=5&&encoded+3<input)msg='编码帧率低于采集帧率。若差距持续，查看编码耗时和浏览器报告的限制。';
+ else if(sent>=5&&remote+3<sent)msg='对端解码帧率低于发送帧率。若差距持续，检查丢包，并让接收端保持前台。';
+ else if(input>0&&Math.abs(input-encoded)<=2&&Math.abs(encoded-sent)<=2&&Math.abs(remote-sent)<=2)
+  msg='各段帧率接近。提高码率上限通常不会增加帧数，可优先观察动态画面的清晰度。';
+ text('encAdvice',msg)
+}
 function reading(r){
+ if(!guest&&mediaActive)encFeedback={at:now(),fps:r.fps};
  if(Number.isFinite(r.speed)){text('speed',r.speed.toFixed(2));chart(r.speed)}
  if(r.size)text('size',r.size);
- if(Number.isFinite(r.fps))text('fps',Math.round(r.fps));
+ if(Number.isFinite(r.fps))text('fps',Math.round(r.fps));else if(mediaActive)text('fps','—');
  if(Number.isFinite(r.loss))text('loss',r.loss.toFixed(2))
 }
 async function tick(){
  if(!paired||ended)return;
  send('ping',now());
+ const session=encSession;
  if(lastPing&&now()-lastPing>5000)text('ping','—');
  try{
  const stats=await pc.getStats();
+ if(ended||session!==encSession)return;
  let pair,media;
  stats.forEach(x=>{
  if(x.type==='transport'&&x.selectedCandidatePairId)pair=stats.get(x.selectedCandidatePairId);
@@ -194,8 +432,9 @@ async function tick(){
  if(pair){
  const a=stats.get(pair.localCandidateId),b=stats.get(pair.remoteCandidateId),addr=[a?.address,a?.ip,b?.address,b?.ip].filter(Boolean);
  const family=addr.some(s=>s.includes(':'))?'IPv6':addr.some(s=>/^\d+\./.test(s))?'IPv4':'IP 版本未披露';
- text('hint','P2P · '+family+' · '+(a?.protocol||'').toUpperCase()+'  /  目标 10 Mbps')
+ text('hint','P2P · '+family+' · '+(a?.protocol||'').toUpperCase()+'  /  参考线 10 Mbps')
  }else text('hint','P2P · 浏览器未披露路径');
+ if(!guest&&mediaActive)encoderStats(stats,pair);
  if(guest&&media&&mode==='video'){
  const m=media,p=prev;prev=m;
  if(!p||p.ssrc!==m.ssrc||m.timestamp<=p.timestamp)return;
@@ -204,7 +443,11 @@ async function tick(){
  const r={speed:Math.max(0,m.bytesReceived-p.bytesReceived)*8/dt/1e6,loss:received+dl?100*dl/(received+dl):null,size:width?width+'×'+height:null,fps:m.framesPerSecond??((m.framesDecoded-p.framesDecoded)/dt)};
  reading(r);send('reading',r)
  }
- }catch{}
+ }catch{
+  if(!guest&&!ended&&mediaActive&&session===encSession){
+   resetEncoder(true);text('encLimit','统计暂不可用');text('encAdvice','等待浏览器重新提供统计数据。')
+  }
+ }
 }
 function busy(on){
  show('progress',on);$('progress').value=0;$('test').disabled=on;$('share').disabled=on;
@@ -269,8 +512,9 @@ function receive({type,value:v}){
  }
 }
 function display(on){
+ resetEncoder(on&&!guest);
  mediaActive=on;document.body.classList.toggle('watching',on);show('movie',on);show('full',on);show('play',guest&&on);
- $('test').disabled=on;text('share',on?'停止共享':sourceButton());
+ $('test').disabled=on;show('test',!on&&!guest);text('share',on?'停止共享':sourceButton());
  if(on){
  reset('video');video.muted=true;
  video.play().catch(()=>{if(mediaActive)show('play',true)});
@@ -418,14 +662,8 @@ $('sendNow').onclick=async()=>{
 
 // Manual signaling: opaque copy/paste packets. These contain network information,
 // not secrets that should be posted publicly. The two peers check the transcript.
-function connectionReason(){
- const ice=pc?.iceConnectionState;
- const why=ice==='failed'?'没有可用的网络路径':ice==='connected'||ice==='completed'?'网络已连通，但加密传输未就绪':'浏览器未完成直连';
- const next=lanOnly?'请检查是否使用访客 Wi-Fi、是否允许设备互访，或改用异地模式。':'请检查 UDP 和网络设置。同一 Wi-Fi 可以试试局域网模式。';
- return why+'（ICE '+(ice||'未知')+'）。'+next+'当前没有 TURN 中转。'
-}
 async function enableCache(){
- if(location.protocol==='file:'){text('cacheNote','本机文件 · 不依赖托管网址');return}if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
+ if(location.protocol==='file:'){text('cacheNote','异地诊断版 · 连接前查看网络，放映后查看编码器');return}if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
  text('cacheNote','正在保存离线网页…');
  try{
   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
@@ -468,7 +706,7 @@ async function parsePacket(type){
  return {session,lan,desc:{type,sdp}}
 }
 function outputPacket(value,reply){
- show('outputBox');$('packet').value=value;show('linkCopy', !reply&&location.protocol==='https:');
+ show('outputBox');$('packet').value=value;show('linkCopy', !reply&&['file:','https:'].includes(location.protocol));
  text('packetLabel',reply?'回复文本 · 发回 Mac':'邀请文本 · 发给 iPad');
  text('copyPacket',reply?'复制回复':'复制邀请')
 }
@@ -491,7 +729,7 @@ async function manualPair(step){
    manualSession=guest?incoming.session:hex(random(16));
    text('status','正在收集连接信息');startRTC();
    show('roles',false);show('inputBox',false);$('incoming').value='';
-   text('manualHelp',lanOnly?'同一 Wi-Fi 模式，无需外部地址发现服务。':'正在获取可用地址，最多等待 12 秒。');
+   text('manualHelp',lanOnly?'同一 Wi-Fi 模式，无需外部地址发现服务。':'正在获取可用地址，最多等待 16 秒。');
    if(!guest){
     manualOffer=await localDescription(await pc.createOffer());
     if(ended)return;
@@ -502,7 +740,7 @@ async function manualPair(step){
     closeTimer=setTimeout(()=>fail('邀请超时，请重新生成。'),600000);return
    }
    manualOffer=incoming.desc;
-   await pc.setRemoteDescription(manualOffer)
+   rememberPacket(manualOffer);await pc.setRemoteDescription(manualOffer)
   }
   let answer;
   if(guest){
@@ -511,12 +749,12 @@ async function manualPair(step){
    outputPacket(await packetFor(answer,manualSession),true);
    text('manualTitle','把回复发回 Mac');text('manualHelp','请尽快复制回复并发给房主，返回本页等待连接。')
   }else{
-   answer=incoming.desc;await pc.setRemoteDescription(answer);
+   answer=incoming.desc;rememberPacket(answer);await pc.setRemoteDescription(answer);
    show('inputBox',false);show('outputBox',false);text('manualTitle','正在直连');text('manualHelp','请保持两边页面可见。')
   }
   if(ended)return;
   clearTimeout(closeTimer);closeTimer=setTimeout(()=>fail(connectionReason()),90000);
-  text('status','等待直连');await setCode(manualOffer,answer)
+  text('status','等待直连');tip('双方都请保持浏览器在前台。下方可查看直连诊断。');await setCode(manualOffer,answer)
  }catch(e){
   if(ended)return;
   if(pc&&(step!=='finish'||e.name!=='Error'))fail(e.message||'配对失败，请重新生成邀请。');
@@ -544,7 +782,7 @@ $('manual').onclick=()=>{
 let choosingHost=false;
 
 $('linkCopy').onclick=async()=>{
- const url=base+'#'+$('packet').value;
+ const url=(location.protocol==='file:'?'https://newkinghaaland.github.io/duet-screen/':base)+'#'+$('packet').value;
  try{await navigator.clipboard.writeText(url);text('linkCopy','邀请链接已复制')}
  catch{text('manualError','复制链接失败，请改用「复制邀请」发送配对文本。')}
 };

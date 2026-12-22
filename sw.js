@@ -1,5 +1,5 @@
 const root=self.registration.scope;
-const cacheName='duet-player-'+new URL(root).pathname+'-794f47b85a29d031';
+const cacheName='duet-player-'+new URL(root).pathname+'-950cfca78b0d2c91';
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const r=await fetch(root,{cache:'no-store'});
  if(!r.ok||!(await r.clone().text()).includes('manualPair'))throw Error('unexpected page');
